@@ -2,6 +2,7 @@ package nl.metafactory.agentruntime.config;
 
 import com.embabel.agent.spi.support.springai.SpringAiLlmService;
 import io.micrometer.observation.ObservationRegistry;
+import nl.metafactory.agentruntime.gateway.LiteLlmGatewayAuthentication;
 import nl.metafactory.common.agentdefinition.Identifiers;
 import org.springframework.beans.factory.config.ConfigurableListableBeanFactory;
 import org.springframework.beans.factory.support.BeanDefinitionRegistry;
@@ -45,9 +46,11 @@ public class AgentGatewayModelRegistrar implements BeanDefinitionRegistryPostPro
                 throw new IllegalStateException("gateway model alias must be kebab-case: " + alias);
             }
             var definition = new RootBeanDefinition(SpringAiLlmService.class);
+            var beans = (ConfigurableListableBeanFactory) registry;
+            // getObject: a missing authentication bean must fail startup, never fall back to virtual-key-only.
             definition.setInstanceSupplier(() -> LiteLlmGatewayModelConfig.gatewayLlm(url, key, alias, connect, read,
-                    ((ConfigurableListableBeanFactory) registry).getBeanProvider(ObservationRegistry.class)
-                            .getIfAvailable(() -> ObservationRegistry.NOOP)));
+                    beans.getBeanProvider(ObservationRegistry.class).getIfAvailable(() -> ObservationRegistry.NOOP),
+                    beans.getBeanProvider(LiteLlmGatewayAuthentication.class).getObject()));
             registry.registerBeanDefinition("agentGatewayLlm-" + alias, definition);
         }
     }

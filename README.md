@@ -124,9 +124,12 @@ certificates are reloaded without a restart; changes to trusted certificates app
 | `ANTHROPIC_API_KEY`                       | _(required for `Anthropic`)_              | Anthropic models. `Anthropic` and `Other` have no embeddings. |
 | `ENABLE_KEYCLOAK`                         | `true` (`dev` profile: `false`)           | `false`: no Keycloak at all. Every request is permitted (`permitAll`) as one fixed local identity (`DEV_USERNAME`, tenant `STANDALONE_TENANT`) and the agent service is not called, so tenant bindings must come from the `standalone` profile. Refused with `prod`. |
 | `KEYCLOAK_URL`, `KEYCLOAK_REALM`          | `http://localhost:8080`, `openjcockpit`   | Keycloak realm: signing keys, token issuer and the runtime's token endpoint derive from it (`local` profile: `http://keycloak:8080`). |
-| `KEYCLOAK_CLIENT_ID`                      | `openjcockpit-agent-runtime`              | The runtime's own client in that realm (client credentials towards the agent service). |
+| `KEYCLOAK_CLIENT_ID`                      | `openjcockpit-agent-runtime`              | The runtime's own client in that realm (client credentials towards the agent service and, when enabled, the LiteLLM gateway). |
 | `KEYCLOAK_ISSUER`, `KEYCLOAK_JWK_SET_URI` | derived from the realm                    | Override when Keycloak's public address (the `iss` in tokens, `KC_HOSTNAME`) differs from `KEYCLOAK_URL`. |
 | `LITELLM_BASE_URL`, `LITELLM_VIRTUAL_KEY` | `http://localhost:4000/v1`                | LiteLLM model gateway.                                     |
+| `LITELLM_PROXY_URL`                       | _(blank; `local`: `http://litellm:4000`)_ | LiteLLM root for the git MCP tools (`/mcp-rest/tools/call`) in the `local` and `prod` profiles. |
+| `LITELLM_LLM_KEYCLOAK_AUTH_ENABLED`       | `false`                                   | `true`: every LiteLLM-backed model call also carries the runtime's Keycloak service token. See [LiteLLM behind OAuth2 Proxy](#litellm-behind-oauth2-proxy-keycloak). |
+| `LITELLM_MCP_KEYCLOAK_AUTH_ENABLED`       | `false`                                   | `true`: the same for every git MCP call through LiteLLM.  |
 | `LLM_CODING_ROUTE`                        | `gateway`                                 | `direct` sends the coding model straight to Ollama.        |
 | `OLLAMA_BASE_URL`, `OLLAMA_MODEL`         | `http://localhost:11434`, `qwen3.6:27b`   | Coding model.                                              |
 | `EMBABEL_AGENT_SERVICE_BASE_URL`          | _(blank: fail closed)_                    | Management plane.                                          |
@@ -135,6 +138,58 @@ certificates are reloaded without a restart; changes to trusted certificates app
 | `AGENT_DEFINITIONS_LOCAL_ROOT`            | `/agent-definitions`                      | Served definitions and skills.                             |
 
 The full set lives in `embabel-agent-runtime/src/main/resources/application*.yml`.
+
+### LiteLLM behind OAuth2 Proxy (Keycloak)
+
+When LiteLLM is reached directly (the default), the virtual key is the only credential: models send it as
+`Authorization: Bearer <virtual key>`, git MCP calls as `x-litellm-api-key: Bearer <virtual key>`.
+
+When the gateway sits behind Nginx and OAuth2 Proxy, which validate Keycloak access tokens, enable Keycloak
+authentication of the gateway. Every request to the gateway then carries two credentials:
+
+```http
+Authorization: Bearer <Keycloak access token of the runtime>
+x-litellm-api-key: Bearer <LITELLM_VIRTUAL_KEY>
+```
+
+`Authorization` authenticates the runtime to OAuth2 Proxy; the virtual key still authorizes models, agents and MCP
+servers inside LiteLLM. The token is the runtime's own service token: the identity it already uses for the
+management plane (`KEYCLOAK_CLIENT_ID`, `AGENT_RUNTIME_CLIENT_SECRET`, `KEYCLOAK_TOKEN_URL` in `prod`,
+`AGENT_RUNTIME_TOKEN_URL` otherwise), with one shared token cache that refreshes before expiry. It is never an
+inbound caller's token. No extra secret and no LiteLLM master key are needed.
+
+| Switch                              | Applies to                                                                            |
+|-------------------------------------|---------------------------------------------------------------------------------------|
+| `LITELLM_LLM_KEYCLOAK_AUTH_ENABLED` | Every LiteLLM-backed model: the coding/default model and each agent model alias (`agent-chat`, `customer-chat`), blocking and streaming. |
+| `LITELLM_MCP_KEYCLOAK_AUTH_ENABLED` | Git MCP tool calls (`POST /mcp-rest/tools/call`).                                    |
+
+Enabled, the runtime fails closed: a missing service identity, a failing token endpoint, an empty token or a missing
+virtual key refuses the call before anything is sent, with no fallback to the virtual key alone. Model credentials
+go only to the origin of the configured gateway URL, and redirects are never followed, so neither credential can
+reach another host (for example an OAuth2 Proxy sign-in redirect). Direct OpenAI, Anthropic and Ollama models never
+receive them.
+
+Production (`.env` / Docker Compose `environment:` of the runtime), next to the existing
+`AGENT_RUNTIME_CLIENT_SECRET` and `LITELLM_VIRTUAL_KEY` secrets:
+
+```dotenv
+LITELLM_LLM_KEYCLOAK_AUTH_ENABLED=true
+LITELLM_MCP_KEYCLOAK_AUTH_ENABLED=true
+KEYCLOAK_CLIENT_ID=openjcockpit-agent-runtime
+KEYCLOAK_TOKEN_URL=https://iam.openjcockpit.nl/realms/cockpit/protocol/openid-connect/token
+LITELLM_BASE_URL=https://llm.openjcockpit.nl/v1
+LITELLM_PROXY_URL=https://llm.openjcockpit.nl
+```
+
+The access token of `openjcockpit-agent-runtime` must carry the audience OAuth2 Proxy expects for the gateway
+(`cockpit-llm`, added by the client's `audience-litellm` mapper); otherwise OAuth2 Proxy answers 401 although a token
+is sent. The log line `LiteLLM model gateway: Keycloak service authentication enabled (service identity configured)`
+confirms the setting at startup; refusals are logged as `litellm.gateway.auth.refused reason=...` without any
+credential.
+
+Safe diagnostics: keep `org.springframework.web.client`, `org.springframework.http`, `okhttp3` and
+`com.openai` below DEBUG in shared environments. Their DEBUG output can contain the token request (client secret),
+access tokens, the virtual key and prompts. `nl.metafactory.agentruntime` at DEBUG is safe.
 
 ## Quality
 

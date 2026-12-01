@@ -13,10 +13,15 @@ import java.time.Duration;
 import java.time.Instant;
 import java.util.Optional;
 
+/**
+ * OAuth2 client-credentials tokens of a service identity (a Keycloak confidential client), cached
+ * until shortly before expiry. The token and the client secret are never logged.
+ */
 public class ClientCredentialsTokens {
 
     static final Duration EXPIRY_MARGIN = Duration.ofSeconds(30);
 
+    /** Token endpoint and client; {@link #configured()} is false when any part is blank. */
     public record Config(String tokenUrl, String clientId, String clientSecret) {
         public boolean configured() {
             return notBlank(tokenUrl) && notBlank(clientId) && notBlank(clientSecret);
@@ -59,6 +64,7 @@ public class ClientCredentialsTokens {
         return config != null && config.configured();
     }
 
+    /** {@code Bearer <token>}, or empty when no service identity is configured. */
     public synchronized Optional<String> authorization() {
         if (!configured()) {
             return Optional.empty();

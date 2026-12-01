@@ -118,4 +118,32 @@ class AgentServiceClientTest {
         blank.setBaseUrl(" ");
         assertThat(new AgentServiceClient(blank).configured()).isFalse();
     }
+
+    @Test
+    void theSharedServiceIdentityAuthenticatesManagementCallsAndKeepsOneTokenCache() throws Exception {
+        var keycloak = new MockWebServer();
+        keycloak.start();
+        try {
+            keycloak.enqueue(new MockResponse().setHeader("Content-Type", "application/json")
+                    .setBody("{\"access_token\":\"kc-1\",\"expires_in\":300}"));
+            var properties = new AgentServiceProperties();
+            properties.setBaseUrl(server.url("/").toString());
+            properties.setTokenUrl(keycloak.url("/token").toString());
+            properties.setClientId("openjcockpit-agent-runtime");
+            properties.setClientSecret("s3cret");
+            var shared = AgentServiceClient.serviceTokens(properties);
+            var managed = new AgentServiceClient(properties, shared);
+            json(404, "");
+
+            assertThat(managed.workflowRun("run-1")).isEmpty();
+            // another user of the same identity (e.g. the LiteLLM gateway) reuses the cached token
+            assertThat(shared.authorization()).contains("Bearer kc-1");
+
+            assertThat(keycloak.getRequestCount()).isEqualTo(1);
+            assertThat(server.takeRequest(1, TimeUnit.SECONDS).getHeaders().values("Authorization"))
+                    .containsExactly("Bearer kc-1");
+        } finally {
+            keycloak.shutdown();
+        }
+    }
 }

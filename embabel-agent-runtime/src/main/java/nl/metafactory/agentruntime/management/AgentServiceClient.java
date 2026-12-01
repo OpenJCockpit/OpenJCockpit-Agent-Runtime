@@ -22,7 +22,12 @@ public class AgentServiceClient {
     private final RestClient rest;
 
     public AgentServiceClient(AgentServiceProperties properties) {
-        this(create(properties));
+        this(properties, serviceTokens(properties));
+    }
+
+    /** With the runtime's shared service identity (one token cache for every outgoing service call). */
+    public AgentServiceClient(AgentServiceProperties properties, ClientCredentialsTokens serviceTokens) {
+        this(create(properties, serviceTokens));
     }
 
     AgentServiceClient(RestClient rest) {
@@ -33,12 +38,16 @@ public class AgentServiceClient {
         return new AgentServiceClient((RestClient) null);
     }
 
-    private static RestClient create(AgentServiceProperties properties) {
+    /** The runtime's service identity as configured under {@code openjcockpit.agent-service}. Makes no call. */
+    public static ClientCredentialsTokens serviceTokens(AgentServiceProperties properties) {
+        return new ClientCredentialsTokens(new ClientCredentialsTokens.Config(properties.getTokenUrl(),
+                properties.getClientId(), properties.getClientSecret()));
+    }
+
+    private static RestClient create(AgentServiceProperties properties, ClientCredentialsTokens tokens) {
         if (properties.getBaseUrl() == null || properties.getBaseUrl().isBlank()) {
             return null;
         }
-        var tokens = new ClientCredentialsTokens(new ClientCredentialsTokens.Config(properties.getTokenUrl(),
-                properties.getClientId(), properties.getClientSecret()));
         return ServiceRestClients.create(properties.getBaseUrl(), tokens, properties.getConnectTimeout(),
                 properties.getReadTimeout());
     }

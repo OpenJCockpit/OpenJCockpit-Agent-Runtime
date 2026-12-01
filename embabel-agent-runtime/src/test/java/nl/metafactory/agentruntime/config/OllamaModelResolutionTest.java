@@ -62,7 +62,8 @@ class OllamaModelResolutionTest {
                 ollamaTag,
                 45L,
                 600L,
-                ObservationRegistry.create());
+                ObservationRegistry.create(),
+                nl.metafactory.agentruntime.gateway.LiteLlmGatewayAuthentication.disabled());
 
         SpringAiLlmService gpt41MiniStub = new SpringAiLlmService(
                 "gpt-4.1-mini",
