@@ -5,6 +5,7 @@ import com.embabel.agent.spi.support.springai.SpringAiLlmService;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import io.micrometer.observation.ObservationRegistry;
+import nl.metafactory.agentruntime.gateway.LiteLlmGatewayAuthentication;
 import okhttp3.mockwebserver.MockResponse;
 import okhttp3.mockwebserver.MockWebServer;
 import okhttp3.mockwebserver.RecordedRequest;
@@ -57,7 +58,7 @@ class LiteLlmGatewayModelConfigTest {
         MockWebServer server = newServer();
         server.enqueue(new MockResponse().setHeader("Content-Type", "application/json").setBody(VALID_CHAT_COMPLETION_RESPONSE_BODY));
 
-        SpringAiLlmService llm = config.litellmCodingLlm(server.url("/v1").toString(), "my-test-key", "my-test-tag", 45L, 600L, ObservationRegistry.create());
+        SpringAiLlmService llm = config.litellmCodingLlm(server.url("/v1").toString(), "my-test-key", "my-test-tag", 45L, 600L, ObservationRegistry.create(), LiteLlmGatewayAuthentication.disabled());
 
         ChatResponse response = llm.getModel().call(new Prompt("ping"));
 
@@ -78,7 +79,7 @@ class LiteLlmGatewayModelConfigTest {
     @Test
     void constructionIsInertAndMakesNoNetworkCall() throws Exception {
         MockWebServer server = newServer();
-        SpringAiLlmService llm = assertDoesNotThrow(() -> config.litellmCodingLlm(server.url("/v1").toString(), "some-key", "qwen3.6:27b", 45L, 600L, ObservationRegistry.create()));
+        SpringAiLlmService llm = assertDoesNotThrow(() -> config.litellmCodingLlm(server.url("/v1").toString(), "some-key", "qwen3.6:27b", 45L, 600L, ObservationRegistry.create(), LiteLlmGatewayAuthentication.disabled()));
 
         assertThat(llm).isNotNull();
         assertThat(server.getRequestCount()).isEqualTo(0);
@@ -86,7 +87,7 @@ class LiteLlmGatewayModelConfigTest {
 
     @Test
     void beanMetadataReflectsInjectedArguments() {
-        SpringAiLlmService llm = config.litellmCodingLlm("http://127.0.0.1:1/v1", "some-key", "llama3.1:8b", 45L, 600L, ObservationRegistry.create());
+        SpringAiLlmService llm = config.litellmCodingLlm("http://127.0.0.1:1/v1", "some-key", "llama3.1:8b", 45L, 600L, ObservationRegistry.create(), LiteLlmGatewayAuthentication.disabled());
 
         assertThat(llm.getName()).isEqualTo("llama3.1:8b");
         assertThat(llm.getProvider()).isEqualTo("LiteLLM");
@@ -104,7 +105,7 @@ class LiteLlmGatewayModelConfigTest {
             port = socket.getLocalPort();
         }
         String baseUrl = "http://127.0.0.1:" + port + "/v1";
-        SpringAiLlmService llm = config.litellmCodingLlm(baseUrl, "super-secret-gateway-key-xyz", "qwen3.6:27b", 45L, 2L, ObservationRegistry.create());
+        SpringAiLlmService llm = config.litellmCodingLlm(baseUrl, "super-secret-gateway-key-xyz", "qwen3.6:27b", 45L, 2L, ObservationRegistry.create(), LiteLlmGatewayAuthentication.disabled());
 
         Exception thrown = assertThrows(Exception.class, () -> llm.getModel().call(new Prompt("super secret prompt text")));
 
@@ -130,7 +131,7 @@ class LiteLlmGatewayModelConfigTest {
             port = socket.getLocalPort();
         }
         String baseUrl = "http://127.0.0.1:" + port + "/v1";
-        SpringAiLlmService llm = config.litellmCodingLlm(baseUrl, "some-key", "qwen3.6:27b", 45L, 2L, ObservationRegistry.create());
+        SpringAiLlmService llm = config.litellmCodingLlm(baseUrl, "some-key", "qwen3.6:27b", 45L, 2L, ObservationRegistry.create(), LiteLlmGatewayAuthentication.disabled());
 
         Instant before = Instant.now();
         assertThrows(Exception.class, () -> llm.getModel().call(new Prompt("ping")));
@@ -145,7 +146,7 @@ class LiteLlmGatewayModelConfigTest {
         MockWebServer server = newServer();
         server.enqueue(new MockResponse().setResponseCode(401));
 
-        SpringAiLlmService llm = config.litellmCodingLlm(server.url("/v1").toString(), "some-key", "qwen3.6:27b", 45L, 600L, ObservationRegistry.create());
+        SpringAiLlmService llm = config.litellmCodingLlm(server.url("/v1").toString(), "some-key", "qwen3.6:27b", 45L, 600L, ObservationRegistry.create(), LiteLlmGatewayAuthentication.disabled());
 
         assertThrows(Exception.class, () -> llm.getModel().call(new Prompt("ping")));
 
@@ -156,12 +157,12 @@ class LiteLlmGatewayModelConfigTest {
     void timeoutIsHonouredBehaviorally() throws Exception {
         MockWebServer slowServer = newServer();
         slowServer.enqueue(new MockResponse().setHeader("Content-Type", "application/json").setBody(VALID_CHAT_COMPLETION_RESPONSE_BODY).setBodyDelay(3, TimeUnit.SECONDS));
-        SpringAiLlmService shortTimeoutLlm = config.litellmCodingLlm(slowServer.url("/v1").toString(), "some-key", "my-test-tag", 45L, 1L, ObservationRegistry.create());
+        SpringAiLlmService shortTimeoutLlm = config.litellmCodingLlm(slowServer.url("/v1").toString(), "some-key", "my-test-tag", 45L, 1L, ObservationRegistry.create(), LiteLlmGatewayAuthentication.disabled());
         assertThrows(Exception.class, () -> shortTimeoutLlm.getModel().call(new Prompt("ping")));
 
         MockWebServer patientServer = newServer();
         patientServer.enqueue(new MockResponse().setHeader("Content-Type", "application/json").setBody(VALID_CHAT_COMPLETION_RESPONSE_BODY).setBodyDelay(3, TimeUnit.SECONDS));
-        SpringAiLlmService longTimeoutLlm = config.litellmCodingLlm(patientServer.url("/v1").toString(), "some-key", "my-test-tag", 45L, 30L, ObservationRegistry.create());
+        SpringAiLlmService longTimeoutLlm = config.litellmCodingLlm(patientServer.url("/v1").toString(), "some-key", "my-test-tag", 45L, 30L, ObservationRegistry.create(), LiteLlmGatewayAuthentication.disabled());
         ChatResponse response = assertDoesNotThrow(() -> longTimeoutLlm.getModel().call(new Prompt("ping")));
         assertThat(response.getResult().getOutput().getText()).isNotBlank();
     }
@@ -190,7 +191,7 @@ class LiteLlmGatewayModelConfigTest {
         MockWebServer server = newServer();
         server.enqueue(new MockResponse().setHeader("Content-Type", "application/json").setBody(VALID_CHAT_COMPLETION_RESPONSE_BODY).setBodyDelay(65, TimeUnit.SECONDS));
 
-        SpringAiLlmService llm = config.litellmCodingLlm(server.url("/v1").toString(), "some-key", "my-test-tag", 45L, 90L, ObservationRegistry.create());
+        SpringAiLlmService llm = config.litellmCodingLlm(server.url("/v1").toString(), "some-key", "my-test-tag", 45L, 90L, ObservationRegistry.create(), LiteLlmGatewayAuthentication.disabled());
 
         ChatResponse response = assertDoesNotThrow(() -> llm.getModel().call(new Prompt("ping")));
         assertThat(response.getResult().getOutput().getText()).isNotBlank();
@@ -198,7 +199,7 @@ class LiteLlmGatewayModelConfigTest {
 
     @Test
     void springAiLlmServiceConvertOptionsInvokesGatewayConverterWithConfiguredTimeout() {
-        SpringAiLlmService llm = config.litellmCodingLlm("http://127.0.0.1:1/v1", "some-key", "qwen3.6:27b", 45L, 600L, ObservationRegistry.create());
+        SpringAiLlmService llm = config.litellmCodingLlm("http://127.0.0.1:1/v1", "some-key", "qwen3.6:27b", 45L, 600L, ObservationRegistry.create(), LiteLlmGatewayAuthentication.disabled());
 
         LlmOptions llmOptions = LlmOptions.withDefaults().withTemperature(0.3);
         ChatOptions converted = llm.convertOptions(llmOptions);

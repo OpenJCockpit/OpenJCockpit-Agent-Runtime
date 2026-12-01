@@ -135,6 +135,10 @@ openjcockpit:
     gateway-base-url: ${GIT_WORKSPACE_GATEWAY_BASE_URL:}
     gateway-api-key: ${GIT_WORKSPACE_GATEWAY_API_KEY:}
     server-id: ${GIT_WORKSPACE_GIT_MCP_SERVER_ID:openjcockpit_git}
+    # true: LiteLLM sits behind a Keycloak-authenticating proxy (OAuth2 Proxy). Every MCP call then also carries
+    # the runtime's service token (agent-service identity below) as Authorization; the virtual key is always sent
+    # in x-litellm-api-key. Fails closed without a service identity. false: LiteLLM reached directly.
+    gateway-keycloak-auth-enabled: ${LITELLM_MCP_KEYCLOAK_AUTH_ENABLED:false}
   llm:
     # LiteLLM (default): models through the gateway (coding route below). OpenAI / Anthropic: every model role runs
     # on AI_MODEL directly at that provider (OPENAI_API_KEY / ANTHROPIC_API_KEY). Other: no model; calls fail.
@@ -149,6 +153,11 @@ openjcockpit:
     gateway:
       base-url: ${LITELLM_BASE_URL:http://localhost:4000/v1}
       api-key: ${LITELLM_VIRTUAL_KEY:sk-openjcockpit-embabel-local}
+      # true: every LiteLLM-backed model (coding model and agent model aliases) sends the runtime's Keycloak
+      # service token as Authorization and the virtual key as x-litellm-api-key, only to the gateway's own origin
+      # and without following redirects. Fails closed without a service identity, token or virtual key.
+      # false: the virtual key is the Authorization bearer (LiteLLM reached directly).
+      keycloak-auth-enabled: ${LITELLM_LLM_KEYCLOAK_AUTH_ENABLED:false}
     ollama:
       base-url: ${OLLAMA_BASE_URL:http://localhost:11434}
       model: "${OLLAMA_MODEL:qwen3.6:27b}"

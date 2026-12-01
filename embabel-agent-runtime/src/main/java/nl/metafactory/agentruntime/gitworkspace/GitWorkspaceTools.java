@@ -1,13 +1,17 @@
 package nl.metafactory.agentruntime.gitworkspace;
 
 import com.embabel.agent.api.tool.Tool;
+import nl.metafactory.agentruntime.config.RuntimeConfiguration;
 import nl.metafactory.agentruntime.definition.runtime.RunContext;
 import nl.metafactory.agentruntime.definition.tool.RegisteredAgentTool;
 import nl.metafactory.agentruntime.definition.tool.RunScopedTool;
+import nl.metafactory.agentruntime.gateway.LiteLlmGatewayAuthentication;
 import nl.metafactory.common.mcp.GitMcpGateway;
 import nl.metafactory.common.mcp.LiteLlmMcpToolClient;
+import nl.metafactory.common.oauth.ClientCredentialsTokens;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import tools.jackson.databind.json.JsonMapper;
@@ -31,11 +35,24 @@ public class GitWorkspaceTools {
     public record WriteFileInput(String path, String content) {
     }
 
+    /**
+     * The git MCP server through LiteLLM. With {@code gateway-keycloak-auth-enabled} every call also carries the
+     * runtime's own Keycloak service token (never an inbound caller's token), resolved per call; the virtual key is
+     * always sent in {@code x-litellm-api-key}.
+     */
     @Bean
-    GitMcpGateway agentGitMcpGateway(GitWorkspaceProperties properties) {
+    GitMcpGateway agentGitMcpGateway(GitWorkspaceProperties properties,
+                                     @Qualifier(RuntimeConfiguration.RUNTIME_SERVICE_TOKENS)
+                                     ClientCredentialsTokens serviceTokens) {
+        var authentication = LiteLlmGatewayAuthentication.of(properties.isGatewayKeycloakAuthEnabled(), serviceTokens);
+        if (authentication.keycloakAuthEnabled()) {
+            log.info("LiteLLM MCP gateway: Keycloak service authentication enabled (service identity {})",
+                    authentication.serviceIdentityConfigured() ? "configured"
+                            : "NOT configured: every MCP call will be refused");
+        }
         return new GitMcpGateway(new LiteLlmMcpToolClient(new LiteLlmMcpToolClient.Config(
                 properties.getGatewayBaseUrl(), properties.getGatewayApiKey(), properties.getServerId(),
-                properties.getTimeout())));
+                properties.getTimeout(), authentication.mcpAuthorization())));
     }
 
     @Bean

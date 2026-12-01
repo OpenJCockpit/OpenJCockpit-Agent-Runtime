@@ -26,7 +26,7 @@ class AgentDefinitionConfigurationTest {
     @Configuration
     @EnableConfigurationProperties(AgentDefinitionProperties.class)
     @Import({AgentDefinitionConfiguration.class, SkillMarkdownParser.class, PiiProtectionGuardrail.class})
-    static class Infra {
+    static class InfraWithoutGatewayAuthentication {
         @Bean
         nl.metafactory.agentruntime.management.AgentServiceClient agentServiceClient() {
             return mock(nl.metafactory.agentruntime.management.AgentServiceClient.class);
@@ -35,6 +35,16 @@ class AgentDefinitionConfigurationTest {
         @Bean
         ConfiguredDefinitionAgent configuredDefinitionAgent() {
             return mock(ConfiguredDefinitionAgent.class);
+        }
+
+    }
+
+    @Configuration
+    @Import(InfraWithoutGatewayAuthentication.class)
+    static class Infra {
+        @Bean
+        nl.metafactory.agentruntime.gateway.LiteLlmGatewayAuthentication liteLlmGatewayAuthentication() {
+            return nl.metafactory.agentruntime.gateway.LiteLlmGatewayAuthentication.disabled();
         }
     }
 
@@ -74,6 +84,24 @@ class AgentDefinitionConfigurationTest {
             assertThat(ctx.getBean(GuardrailPolicyEnforcer.class).enforce("x", "customer-chat",
                     java.util.List.of("pii-protection")).executors()).containsKey("pii-protection");
         });
+    }
+
+    @Test
+    void aGatewayAliasWithoutTheGatewayAuthenticationBeanFailsStartupInsteadOfDowngrading() {
+        new ApplicationContextRunner()
+                .withConfiguration(AutoConfigurations.of(ValidationAutoConfiguration.class))
+                .withUserConfiguration(InfraWithoutGatewayAuthentication.class)
+                .withPropertyValues(
+                        "openjcockpit.agent-definitions.enabled=true",
+                        "openjcockpit.agent-definitions.local-root=src/test/resources/agent-definitions",
+                        "openjcockpit.agent-definitions.litellm.gateway-model-aliases=customer-chat",
+                        "openjcockpit.agent-definitions.litellm.model-gateway-url=http://litellm:4000/v1",
+                        "openjcockpit.agent-definitions.litellm.model-gateway-key=sk-test")
+                .run(ctx -> {
+                    assertThat(ctx).hasFailed();
+                    assertThat(ctx.getStartupFailure()).rootCause()
+                            .hasMessageContaining("LiteLlmGatewayAuthentication");
+                });
     }
 
     @Test
