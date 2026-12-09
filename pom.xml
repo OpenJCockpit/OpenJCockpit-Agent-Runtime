@@ -27,6 +27,7 @@
         <java.version>25</java.version>
         <spring-ai.version>2.1.0</spring-ai.version>
         <embabel-agent.version>1.5.5</embabel-agent.version>
+        <a2a-sdk.version>0.3.2.Final</a2a-sdk.version>
         <mcp-sdk.version>2.2.0</mcp-sdk.version>
         <bouncycastle.version>1.87</bouncycastle.version>
         <okhttp.version>5.5.1</okhttp.version>
@@ -69,6 +70,11 @@
                 <groupId>com.embabel.agent</groupId>
                 <artifactId>embabel-agent-skills</artifactId>
                 <version>${embabel-agent.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>io.github.a2asdk</groupId>
+                <artifactId>a2a-java-sdk-spec</artifactId>
+                <version>${a2a-sdk.version}</version>
             </dependency>
             <dependency>
                 <groupId>com.squareup.okhttp3</groupId>
