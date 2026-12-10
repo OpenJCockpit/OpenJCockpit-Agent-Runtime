@@ -43,7 +43,8 @@ class A2AInboundGitWorkspaceTest {
         when(scopes.find("run-unknown")).thenReturn(java.util.Optional.empty());
         when(scopes.find("run-down")).thenThrow(new AgentServiceClient.ManagementUnavailableException("down", null));
         var properties = new AgentDefinitionProperties();
-        adapter = new A2AInboundAdapter(runs, properties, scopes, new GitWorkspaceProperties());
+        adapter = new A2AInboundAdapter(runs, properties, scopes, new GitWorkspaceProperties(),
+                mock(A2ATaskStore.class));
     }
 
     private static Jwt token(String azp) {

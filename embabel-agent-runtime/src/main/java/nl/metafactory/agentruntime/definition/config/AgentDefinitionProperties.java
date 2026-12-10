@@ -276,9 +276,21 @@ public class AgentDefinitionProperties {
 
         private String publicBaseUrl;
 
+        @Valid
+        @NotNull
+        private Tasks tasks = new Tasks();
+
         @AssertTrue(message = "a2a.public-base-url is required when a2a.enabled=true")
         public boolean isConfiguredWhenEnabled() {
             return !enabled || (publicBaseUrl != null && !publicBaseUrl.isBlank());
+        }
+
+        public Tasks getTasks() {
+            return tasks;
+        }
+
+        public void setTasks(Tasks tasks) {
+            this.tasks = tasks;
         }
 
         public boolean isEnabled() {
@@ -295,6 +307,110 @@ public class AgentDefinitionProperties {
 
         public void setPublicBaseUrl(String publicBaseUrl) {
             this.publicBaseUrl = publicBaseUrl;
+        }
+
+        /** Non-blocking {@code message/send} runs, kept in the runtime's database ({@code a2a_tasks}). */
+        public static class Tasks {
+
+            /** Tasks one runtime instance executes at once; further submissions get a retryable error. */
+            @jakarta.validation.constraints.Min(1)
+            private int maxActive = 32;
+
+            /** How long a finished task stays retrievable through {@code tasks/get}. */
+            @NotNull
+            private Duration retention = Duration.ofHours(1);
+
+            /** Heartbeat and cancel-request check of this instance's running tasks. */
+            @NotNull
+            private Duration pollInterval = Duration.ofSeconds(1);
+
+            /** A task whose instance sent no heartbeat for this long is failed (the instance died). */
+            @NotNull
+            private Duration leaseTimeout = Duration.ofSeconds(30);
+
+            /** How long {@code tasks/cancel} waits for the run to stop before answering "stopping". */
+            @NotNull
+            private Duration cancelWait = Duration.ofSeconds(3);
+
+            /** A cancelled run still going after this long is reported canceled anyway (it can call no tool). */
+            @NotNull
+            private Duration cancelTimeout = Duration.ofSeconds(30);
+
+            /** On shutdown, how long running tasks may finish; keep below spring.lifecycle.timeout-per-shutdown-phase. */
+            @NotNull
+            private Duration shutdownGrace = Duration.ofSeconds(45);
+
+            @AssertTrue(message = "a2a.tasks durations must be positive")
+            public boolean isDurationsPositive() {
+                for (Duration d : new Duration[]{retention, pollInterval, leaseTimeout, cancelWait, cancelTimeout,
+                        shutdownGrace}) {
+                    if (d != null && !d.isPositive()) {
+                        return false;
+                    }
+                }
+                return true;
+            }
+
+            @AssertTrue(message = "a2a.tasks.lease-timeout must be at least three a2a.tasks.poll-interval")
+            public boolean isLeaseLongerThanPoll() {
+                return leaseTimeout == null || pollInterval == null || leaseTimeout.compareTo(pollInterval.multipliedBy(3)) >= 0;
+            }
+
+            public int getMaxActive() {
+                return maxActive;
+            }
+
+            public void setMaxActive(int maxActive) {
+                this.maxActive = maxActive;
+            }
+
+            public Duration getRetention() {
+                return retention;
+            }
+
+            public void setRetention(Duration retention) {
+                this.retention = retention;
+            }
+
+            public Duration getPollInterval() {
+                return pollInterval;
+            }
+
+            public void setPollInterval(Duration pollInterval) {
+                this.pollInterval = pollInterval;
+            }
+
+            public Duration getLeaseTimeout() {
+                return leaseTimeout;
+            }
+
+            public void setLeaseTimeout(Duration leaseTimeout) {
+                this.leaseTimeout = leaseTimeout;
+            }
+
+            public Duration getCancelWait() {
+                return cancelWait;
+            }
+
+            public void setCancelWait(Duration cancelWait) {
+                this.cancelWait = cancelWait;
+            }
+
+            public Duration getCancelTimeout() {
+                return cancelTimeout;
+            }
+
+            public void setCancelTimeout(Duration cancelTimeout) {
+                this.cancelTimeout = cancelTimeout;
+            }
+
+            public Duration getShutdownGrace() {
+                return shutdownGrace;
+            }
+
+            public void setShutdownGrace(Duration shutdownGrace) {
+                this.shutdownGrace = shutdownGrace;
+            }
         }
     }
 }

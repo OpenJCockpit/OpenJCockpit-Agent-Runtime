@@ -1,6 +1,14 @@
 # Profile `local`: the runtime in the local docker-compose stack (SPRING_PROFILES_ACTIVE=local). Secrets are
 # not in this file: they arrive as environment variables seeded by the compose `local-seed` service.
 
+# A2A task store (non-blocking message/send): database agent_runtime on the compose Postgres
+# (created by infrastructure/postgres/ensure-openjcockpit-db.sh in the OpenJCockpit repository).
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/agent_runtime}
+    username: ${DB_USERNAME:agent_runtime_app}
+    password: ${DB_PASSWORD:agent_runtime_app}
+
 embabel:
   models:
     llms:

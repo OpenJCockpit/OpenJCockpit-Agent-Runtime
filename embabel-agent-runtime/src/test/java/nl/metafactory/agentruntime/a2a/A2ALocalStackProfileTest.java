@@ -30,7 +30,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest(webEnvironment = WebEnvironment.MOCK, properties = {
         "AGENT_DEFINITIONS_LOCAL_ROOT=agent-definitions",
         "openjcockpit.agent-definitions.litellm.model-gateway-url=http://litellm:4000/v1",
-        "openjcockpit.agent-definitions.litellm.model-gateway-key=sk-test"
+        "openjcockpit.agent-definitions.litellm.model-gateway-key=sk-test",
+        // the profile's database is the compose Postgres (see ProductionApplicationYamlConfigTest); H2 here
+        "DB_URL=jdbc:h2:mem:local-profile;MODE=PostgreSQL;DB_CLOSE_DELAY=-1",
+        "DB_USERNAME=sa",
+        "DB_PASSWORD="
 })
 @ActiveProfiles("local")
 @AutoConfigureMockMvc

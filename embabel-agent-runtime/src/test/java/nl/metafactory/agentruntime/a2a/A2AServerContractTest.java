@@ -119,6 +119,61 @@ class A2AServerContractTest {
     }
 
     @Test
+    void nonBlockingSendIsPolledToACompletedA2ATask() throws Exception {
+        var tenant = jwt().jwt(j -> j.claim("tenant_id", "tenant-a").subject("engine"));
+        String submitted = mockMvc.perform(rpc(SEND.replace("\"params\":{", "\"params\":{\"configuration\":{\"blocking\":false},"))
+                        .with(tenant))
+                .andExpect(jsonPath("$.result.kind").value("task"))
+                .andExpect(jsonPath("$.result.contextId").value("ctx-1"))
+                .andReturn().getResponse().getContentAsString();
+        String taskId = com.jayway.jsonpath.JsonPath.read(submitted, "$.result.id");
+
+        String body = null;
+        long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(10);
+        while (System.nanoTime() < deadline) {
+            body = mockMvc.perform(rpc("{\"jsonrpc\":\"2.0\",\"id\":\"p\",\"method\":\"tasks/get\",\"params\":{\"id\":\""
+                            + taskId + "\"}}").with(tenant))
+                    .andExpect(jsonPath("$.error").doesNotExist())
+                    .andReturn().getResponse().getContentAsString();
+            if (body.contains("\"completed\"")) {
+                break;
+            }
+            Thread.sleep(20);
+        }
+
+        var mapper = io.a2a.util.Utils.OBJECT_MAPPER; // the SDK's own mapper, as A2A Java clients parse it
+        var task = mapper.treeToValue(mapper.readTree(body).get("result"), io.a2a.spec.Task.class);
+        org.assertj.core.api.Assertions.assertThat(task.getStatus().state()).isEqualTo(io.a2a.spec.TaskState.COMPLETED);
+        org.assertj.core.api.Assertions.assertThat(task.getId()).isEqualTo(taskId);
+        org.assertj.core.api.Assertions.assertThat(task.getArtifacts()).singleElement()
+                .satisfies(a -> org.assertj.core.api.Assertions.assertThat(((io.a2a.spec.TextPart) a.parts().getFirst()).getText())
+                        .isEqualTo("Your account is active."));
+    }
+
+    @Test
+    void aCanceledTaskIsAValidA2ATask() throws Exception {
+        var started = new java.util.concurrent.CountDownLatch(1);
+        when(runner.generateText(anyString())).thenAnswer(inv -> {
+            started.countDown();
+            Thread.sleep(30_000); // interrupted by the cancel
+            return "never";
+        });
+        var tenant = jwt().jwt(j -> j.claim("tenant_id", "tenant-a").subject("engine"));
+        String submitted = mockMvc.perform(rpc(SEND.replace("\"params\":{", "\"params\":{\"configuration\":{\"blocking\":false},"))
+                        .with(tenant)).andReturn().getResponse().getContentAsString();
+        String taskId = com.jayway.jsonpath.JsonPath.read(submitted, "$.result.id");
+        org.assertj.core.api.Assertions.assertThat(started.await(10, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
+
+        String body = mockMvc.perform(rpc("{\"jsonrpc\":\"2.0\",\"id\":\"c\",\"method\":\"tasks/cancel\",\"params\":{\"id\":\""
+                        + taskId + "\"}}").with(tenant))
+                .andReturn().getResponse().getContentAsString();
+
+        var mapper = io.a2a.util.Utils.OBJECT_MAPPER; // the SDK's own mapper, as A2A Java clients parse it
+        var task = mapper.treeToValue(mapper.readTree(body).get("result"), io.a2a.spec.Task.class);
+        org.assertj.core.api.Assertions.assertThat(task.getStatus().state()).isEqualTo(io.a2a.spec.TaskState.CANCELED);
+    }
+
+    @Test
     void unsupportedMethodsAreRejectedExplicitly() throws Exception {
         var tenant = jwt().jwt(j -> j.claim("tenant_id", "tenant-a"));
         mockMvc.perform(rpc(SEND.replace("message/send", "message/stream")).with(tenant))

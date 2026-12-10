@@ -62,4 +62,29 @@ class SnapshotBoundToolTest {
         assertThat(asked).isFalse();
         assertThat(bound.getMetadata()).isEqualTo(tool.getMetadata());
     }
+
+    @Test
+    void aCancelledRunInvokesNoFurtherToolAndDoesNotAskThePolicy() {
+        var invoked = new java.util.concurrent.atomic.AtomicBoolean();
+        var tool = Tool.create("git_write_file", "write", input -> {
+            invoked.set(true);
+            return Tool.Result.text("written");
+        });
+        var cancellation = new RunCancellation();
+        var run = new RunContext("run-1", "trace-1", "local", "software-developer", "1.1.0", "hash", "engine", null,
+                cancellation);
+        var asked = new java.util.concurrent.atomic.AtomicBoolean();
+        var bound = new SnapshotBoundTool(new RegisteredAgentTool("git.write_file", tool), Set.of("git.write_file"),
+                (r, t) -> {
+                    asked.set(true);
+                    return ToolCallAuthorizer.Decision.allow();
+                }, run);
+
+        cancellation.cancel();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> bound.call("{}"))
+                .isInstanceOf(RunCancellation.RunCancelledException.class);
+        assertThat(invoked).isFalse();
+        assertThat(asked).isFalse();
+    }
 }

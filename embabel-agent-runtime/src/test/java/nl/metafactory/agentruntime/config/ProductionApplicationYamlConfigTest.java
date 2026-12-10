@@ -125,8 +125,8 @@ class ProductionApplicationYamlConfigTest {
 
         assertThat(resolvedReadTimeout)
                 .as("BR-19 pairing regression guard: openjcockpit.llm.read-timeout-seconds must resolve to 600 "
-                        + "seconds, matching the embabel.agent.platform.llm-operations.prompts.default-timeout "
-                        + "600s assertion in springAiModelSelectorsStayPinnedToOpenAiAndTheEmbabelOperationTimeoutResolvesTo600Seconds")
+                        + "seconds, below the embabel.agent.platform.llm-operations.prompts.default-timeout run budget "
+                        + "asserted in springAiModelSelectorsStayPinnedToOpenAiAndTheEmbabelOperationTimeoutIsTheRunBudget")
                 .isEqualTo("600");
     }
 
@@ -178,7 +178,7 @@ class ProductionApplicationYamlConfigTest {
     }
 
     @Test
-    void springAiModelSelectorsStayPinnedToOpenAiAndTheEmbabelOperationTimeoutResolvesTo600Seconds() {
+    void springAiModelSelectorsStayPinnedToOpenAiAndTheEmbabelOperationTimeoutIsTheRunBudget() {
         Properties properties = loadProductionYaml();
 
         assertThat(properties.getProperty("spring.ai.model.chat"))
@@ -198,8 +198,16 @@ class ProductionApplicationYamlConfigTest {
 
         assertThat(resolvedTimeout)
                 .as("ADR-007/F-1 regression guard: embabel.agent.platform.llm-operations.prompts.default-timeout "
-                        + "must resolve to 600s so it is not silently shorter than openjcockpit.llm.read-timeout-seconds")
-                .isEqualTo("600s");
+                        + "bounds a run's whole tool loop: it must be far above openjcockpit.llm.read-timeout-seconds "
+                        + "(one model call) and below the workflow engine's 1h A2A task timeout")
+                .isEqualTo("50m");
+
+        assertThat(helper.replacePlaceholders(
+                properties.getProperty("embabel.agent.platform.llm-operations.data-binding.max-attempts"),
+                properties::getProperty))
+                .as("a retry re-runs the whole tool loop (side effects included) while a timed-out attempt may "
+                        + "still be running, so there is none")
+                .isEqualTo("1");
     }
 
     @Test
@@ -214,5 +222,21 @@ class ProductionApplicationYamlConfigTest {
 
         assertThat(factory.getObject().getProperty("openjcockpit.production-guard.required-secrets"))
                 .contains("spring.ai.openai.api-key");
+    }
+
+    @Test
+    void theTaskStoreDatabaseIsTheComposePostgresLocallyAndRequiredWithoutFallbackInProd() {
+        YamlPropertiesFactoryBean local = new YamlPropertiesFactoryBean();
+        local.setResources(new FileSystemResource(productionYaml.resolveSibling("application-local.yml")));
+        YamlPropertiesFactoryBean prod = new YamlPropertiesFactoryBean();
+        prod.setResources(new FileSystemResource(productionYaml.resolveSibling("application-prod.yml")));
+
+        assertThat(local.getObject().getProperty("spring.datasource.url"))
+                .isEqualTo("${DB_URL:jdbc:postgresql://postgres:5432/agent_runtime}");
+        var prodProps = prod.getObject();
+        assertThat(prodProps.getProperty("spring.datasource.url")).isEqualTo("${DB_URL}");
+        assertThat(prodProps.getProperty("spring.datasource.password")).isEqualTo("${DB_PASSWORD}");
+        assertThat(prodProps.getProperty("openjcockpit.production-guard.required-secrets"))
+                .contains("spring.datasource.password");
     }
 }

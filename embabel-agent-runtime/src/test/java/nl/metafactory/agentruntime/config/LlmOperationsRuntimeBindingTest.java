@@ -36,7 +36,7 @@ class LlmOperationsRuntimeBindingTest {
     }
 
     @Test
-    void llmOperationTimeoutBindsTo600SecondsFromTheRealProductionYaml() {
+    void llmOperationTimeoutBindsTo50MinutesFromTheRealProductionYaml() {
         Properties properties = loadProductionYaml();
 
         LlmOperationsPromptsProperties bound = new Binder(new MapConfigurationPropertySource(properties))
@@ -45,13 +45,13 @@ class LlmOperationsRuntimeBindingTest {
                         "embabel.agent.platform.llm-operations.prompts did not bind from the real production application.yml"));
 
         assertThat(bound.getDefaultTimeout())
-                .as("AC-09: LlmOperationsPromptsProperties.getDefaultTimeout() must actually bind to PT600S "
+                .as("AC-09: LlmOperationsPromptsProperties.getDefaultTimeout() must actually bind to PT50M "
                         + "from the real production application.yml, not merely appear in config metadata")
-                .isEqualTo(Duration.ofSeconds(600));
+                .isEqualTo(Duration.ofMinutes(50));
     }
 
     @Test
-    void dataBindingMaxAttemptsBindsTo2FromTheRealProductionYaml() {
+    void dataBindingMaxAttemptsBindsTo1FromTheRealProductionYaml() {
         Properties properties = loadProductionYaml();
 
         LlmDataBindingProperties bound = new Binder(new MapConfigurationPropertySource(properties))
@@ -60,8 +60,8 @@ class LlmOperationsRuntimeBindingTest {
                         "embabel.agent.platform.llm-operations.data-binding did not bind from the real production application.yml"));
 
         assertThat(bound.getMaxAttempts())
-                .as("AC-09: LlmDataBindingProperties.getMaxAttempts() must actually bind to 2 "
+                .as("AC-09: LlmDataBindingProperties.getMaxAttempts() must actually bind to 1 "
                         + "from the real production application.yml, not merely appear in config metadata")
-                .isEqualTo(2);
+                .isEqualTo(1);
     }
 }

@@ -42,6 +42,10 @@ final class SnapshotBoundTool implements Tool {
 
     @Override
     public Result call(String input, ToolCallContext context) {
+        if (run.cancellation().isCancelled()) {
+            log.warn("agent.tool.denied reason=run-cancelled tool={} {}", registered.id(), run.logFields());
+            throw new RunCancellation.RunCancelledException("run cancelled or already ended; tool " + registered.id() + " not invoked");
+        }
         if (!allowedToolIds.contains(registered.id())) {
             log.warn("agent.tool.denied reason=not-in-snapshot tool={} {}", registered.id(), run.logFields());
             return Result.error("tool " + registered.id() + " is not permitted for this run");

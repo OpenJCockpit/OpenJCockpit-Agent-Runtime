@@ -21,7 +21,9 @@ The runtime owns:
 - inbound A2A (`/a2a/{agentId}`, Agent Cards) and the internal execution API (`/internal/v1/**`);
 - the in-memory execution registry (one run per execution id, status endpoint).
 
-It has **no database**. Tenant bindings, the scope of active workflow runs and tool-call policy decisions are read
+Its only database holds the **A2A tasks** of non-blocking `message/send` calls (table `a2a_tasks`, Flyway-managed):
+Postgres database `agent_runtime` in the `local` and `prod` profiles (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`), an
+embedded H2 database in the `mock`, `standalone` and `dev` profiles. Tenant bindings, the scope of active workflow runs and tool-call policy decisions are read
 from `embabel-agent-service` (`EMBABEL_AGENT_SERVICE_BASE_URL`) with the runtime's own Keycloak client
 (`openjcockpit-agent-runtime`). When the agent service is not configured, every lookup fails closed: the runtime
 starts and reports ready, but refuses agent runs, unless it runs with the `standalone` profile.

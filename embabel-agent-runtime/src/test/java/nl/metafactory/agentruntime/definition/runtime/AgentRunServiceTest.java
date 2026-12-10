@@ -56,13 +56,7 @@ class AgentRunServiceTest {
     final MutableProvider provider = new MutableProvider();
 
     AgentRunService service() {
-        var repo = mock(AgentTenantBindings.class);
-        when(repo.find("tenant-a", "helper")).thenReturn(Optional.of(
-                new AgentTenantBinding("tenant-a", "helper", true, null, null, false, false, Set.of(), Set.of())));
-        var resolver = new AgentDefinitionResolver(repo, new SourceChainSelector(List.of(provider), FallbackPolicy.NONE),
-                new SkillResolver(List.of()), new ToolAccessPolicy(new ToolRegistry(List.of())),
-                new GuardrailPolicyEnforcer(List.of(new PiiProtectionGuardrail()), Set.of()),
-                new ModelAliasCatalog(Set.of("best")), Clock.systemUTC());
+        var resolver = resolver();
 
         var ai = mock(Ai.class);
         var runner = mock(PromptRunner.class, Answers.RETURNS_SELF);
@@ -80,6 +74,16 @@ class AgentRunServiceTest {
             return "done";
         });
         return new AgentRunService(resolver, new ConfiguredDefinitionAgent(ai, (r, t) -> ToolCallAuthorizer.Decision.allow()));
+    }
+
+    AgentDefinitionResolver resolver() {
+        var repo = mock(AgentTenantBindings.class);
+        when(repo.find("tenant-a", "helper")).thenReturn(Optional.of(
+                new AgentTenantBinding("tenant-a", "helper", true, null, null, false, false, Set.of(), Set.of())));
+        return new AgentDefinitionResolver(repo, new SourceChainSelector(List.of(provider), FallbackPolicy.NONE),
+                new SkillResolver(List.of()), new ToolAccessPolicy(new ToolRegistry(List.of())),
+                new GuardrailPolicyEnforcer(List.of(new PiiProtectionGuardrail()), Set.of()),
+                new ModelAliasCatalog(Set.of("best")), Clock.systemUTC());
     }
 
     @Test
@@ -112,5 +116,67 @@ class AgentRunServiceTest {
     void runContextRejectsLogInjection() {
         org.assertj.core.api.Assertions.assertThatThrownBy(() -> new RunContext("r", "t\nfake=1", "a", "b", "1", "h", "p"))
                 .isInstanceOf(IllegalArgumentException.class);
+    }
+
+    @Test
+    void aRunCancelledBeforeItStartsIsNeitherResolvedNorRun() {
+        var cancellation = new RunCancellation();
+        cancellation.cancel();
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(
+                        () -> service().run("tenant-a", "helper", "alice", null, "hi", null, cancellation))
+                .isInstanceOf(RunCancellation.RunCancelledException.class);
+        assertThat(provider.lookups).hasValue(0);
+        assertThat(mdcDuringRun).isEmpty();
+    }
+
+    @Test
+    void theSharedNonCancellableTokenCannotBeCancelled() {
+        org.assertj.core.api.Assertions.assertThatThrownBy(RunCancellation.NONE::cancel)
+                .isInstanceOf(IllegalStateException.class);
+        assertThat(RunCancellation.NONE.isCancelled()).isFalse();
+    }
+
+    @Test
+    void theRunsOwnTokenFollowsTheCallerAndIsClosedWhenTheRunEnds() {
+        var agent = mock(ConfiguredDefinitionAgent.class);
+        var seen = new ArrayList<RunContext>();
+        var caller = new RunCancellation();
+        when(agent.respond(any())).thenAnswer(inv -> {
+            RunContext run = inv.<ConfiguredDefinitionAgent.Request>getArgument(0).run();
+            seen.add(run);
+            assertThat(run.cancellation().isCancelled()).isFalse();
+            caller.cancel();
+            assertThat(run.cancellation().isCancelled()).as("a cancel of the caller reaches the run").isTrue();
+            throw new IllegalStateException("model timed out");
+        });
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> new AgentRunService(resolver(), agent)
+                        .run("tenant-a", "helper", "alice", null, "hi", null, caller))
+                .isInstanceOf(IllegalStateException.class);
+
+        var ended = new RunCancellation();
+        assertThat(ended.forRun().isCancelled()).isFalse();
+        var token = RunCancellation.NONE.forRun();
+        token.cancel();
+        assertThat(token.isCancelled()).isTrue();
+        assertThat(RunCancellation.NONE.isCancelled()).as("closing a run never touches the caller").isFalse();
+        assertThat(seen).singleElement().satisfies(run -> assertThat(run.cancellation().isCancelled()).isTrue());
+    }
+
+    @Test
+    void aSynchronousRunsTokenIsClosedAfterItReturns() {
+        var agent = mock(ConfiguredDefinitionAgent.class);
+        var seen = new ArrayList<RunContext>();
+        when(agent.respond(any())).thenAnswer(inv -> {
+            seen.add(inv.<ConfiguredDefinitionAgent.Request>getArgument(0).run());
+            return null;
+        });
+
+        new AgentRunService(resolver(), agent).run("tenant-a", "helper", "alice", null, "hi");
+
+        assertThat(seen).singleElement().satisfies(run -> assertThat(run.cancellation().isCancelled())
+                .as("a thread the run left behind performs no further tool calls").isTrue());
+        assertThat(RunCancellation.NONE.isCancelled()).isFalse();
     }
 }

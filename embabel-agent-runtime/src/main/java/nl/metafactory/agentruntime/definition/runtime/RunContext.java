@@ -5,7 +5,8 @@ import java.util.regex.Pattern;
 
 public record RunContext(String runId, String traceId, String tenantId, String agentId, String version,
                          String contentHash, String principal,
-                         nl.metafactory.agentruntime.workflowrun.WorkflowRunScope workflow) {
+                         nl.metafactory.agentruntime.workflowrun.WorkflowRunScope workflow,
+                         RunCancellation cancellation) {
 
     private static final Pattern SAFE = Pattern.compile("[A-Za-z0-9._:@-]{1,128}");
 
@@ -17,6 +18,13 @@ public record RunContext(String runId, String traceId, String tenantId, String a
             }
         }
         Objects.requireNonNull(principal, "principal");
+        Objects.requireNonNull(cancellation, "cancellation");
+    }
+
+    public RunContext(String runId, String traceId, String tenantId, String agentId, String version,
+                      String contentHash, String principal,
+                      nl.metafactory.agentruntime.workflowrun.WorkflowRunScope workflow) {
+        this(runId, traceId, tenantId, agentId, version, contentHash, principal, workflow, RunCancellation.NONE);
     }
 
     public RunContext(String runId, String traceId, String tenantId, String agentId, String version,
