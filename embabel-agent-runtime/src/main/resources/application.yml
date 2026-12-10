@@ -15,7 +15,7 @@ spring:
       # `dev`: run on a workstation without Keycloak or the agent service (see application-dev.yml).
       dev: standalone
   lifecycle:
-    # An agent run is one synchronous request; give it a bounded chance to complete on SIGTERM.
+    # Synchronous agent runs and A2A tasks get a bounded chance to complete on SIGTERM (tasks: a2a.tasks.shutdown-grace).
     timeout-per-shutdown-phase: ${RUNTIME_SHUTDOWN_GRACE:60s}
   web:
     error:
@@ -57,15 +57,19 @@ embabel:
     platform:
       llm-operations:
         prompts:
-          # Embabel wraps every LLM call in future.get(defaultTimeout) (ChatClientLlmOperations).
-          # Its default is 60s, which silently caps calls far below the 600s HTTP read timeout in
-          # openjcockpit.llm.read-timeout-seconds. A 27B local model routinely needs minutes, so the
-          # two budgets are aligned here. Keep this >= openjcockpit.llm.read-timeout-seconds.
-          default-timeout: ${LLM_OPERATION_TIMEOUT:600s}
+          # Embabel wraps one whole LLM interaction in future.get(defaultTimeout) (ChatClientLlmOperations):
+          # with tools that is the entire tool loop of an agent run (all model rounds and tool calls), not a
+          # single model call. A coding agent on a local model needs far more than 10 minutes for its loop, so
+          # this is the run's budget; one model call stays bounded by openjcockpit.llm.read-timeout-seconds.
+          # Keep it below the workflow engine's A2A task timeout (1h), so the agent fails before the engine
+          # gives up. On a timeout Embabel abandons the worker thread without stopping it; the run's own
+          # cancellation token (closed when the run ends) stops that thread at its next tool call.
+          default-timeout: ${LLM_OPERATION_TIMEOUT:50m}
         data-binding:
-          # LlmDataBindingProperties' own default (maxAttempts=10, fixedBackoffMillis=30) re-issues the same
-          # slow call; capped so a slow-but-working local model gets one retry, not ten.
-          max-attempts: ${LLM_DATA_BINDING_MAX_ATTEMPTS:2}
+          # LlmDataBindingProperties re-runs the whole interaction on failure (default maxAttempts=10). With
+          # tools that repeats the entire tool loop, side effects included, while a timed-out attempt may
+          # still be running; so there is no retry here: a failed run is reported to the workflow instead.
+          max-attempts: ${LLM_DATA_BINDING_MAX_ATTEMPTS:1}
 
 management:
   endpoints:
@@ -182,6 +186,17 @@ openjcockpit:
       enabled: ${A2A_ENABLED:false}
       # Externally reachable base URL advertised in Agent Cards; the address callers (LiteLLM) use.
       public-base-url: ${A2A_PUBLIC_BASE_URL:}
+      # Non-blocking message/send (configuration.blocking=false) returns a task that callers poll with tasks/get and
+      # stop with tasks/cancel. Tasks live in the runtime's database (Postgres in local/prod; embedded H2 otherwise).
+      tasks:
+        max-active: ${A2A_TASKS_MAX_ACTIVE:32}
+        retention: ${A2A_TASKS_RETENTION:1h}
+        poll-interval: ${A2A_TASKS_POLL_INTERVAL:1s}
+        lease-timeout: ${A2A_TASKS_LEASE_TIMEOUT:30s}
+        cancel-wait: ${A2A_TASKS_CANCEL_WAIT:3s}
+        cancel-timeout: ${A2A_TASKS_CANCEL_TIMEOUT:30s}
+        # below spring.lifecycle.timeout-per-shutdown-phase, so the drain finishes within the shutdown phase
+        shutdown-grace: ${A2A_TASKS_SHUTDOWN_GRACE:45s}
 
 logging:
   level:

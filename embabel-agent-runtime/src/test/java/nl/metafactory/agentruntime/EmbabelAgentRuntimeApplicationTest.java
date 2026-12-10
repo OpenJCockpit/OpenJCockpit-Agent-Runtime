@@ -24,8 +24,11 @@ class EmbabelAgentRuntimeApplicationTest {
     ApplicationContext context;
 
     @Test
-    void theRuntimeStartsWithoutADatabaseOrAnyManagementComponent() {
-        assertThat(context.getBeanNamesForType(DataSource.class)).isEmpty();
+    void theRuntimeStartsWithItsTaskStoreDatabaseButWithoutAnyManagementComponent() {
+        // the only database is the runtime's own A2A task store: embedded H2 unless a datasource is configured
+        assertThat(context.getBeanNamesForType(DataSource.class)).hasSize(1);
+        assertThat(context.getBean(org.springframework.jdbc.core.simple.JdbcClient.class)
+                .sql("SELECT COUNT(*) FROM a2a_tasks").query(Integer.class).single()).isZero();
         assertThat(context.containsBean("agentServiceClient")).isTrue();
         assertThat(context.containsBean("executionRegistry")).isTrue();
     }

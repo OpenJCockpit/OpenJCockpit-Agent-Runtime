@@ -25,20 +25,36 @@ public class AgentRunService {
     public ConfiguredDefinitionAgent.Response run(String tenantId, String agentId, String principal, String traceparent,
                                                   String message,
                                                   nl.metafactory.agentruntime.workflowrun.WorkflowRunScope workflow) {
+        return run(tenantId, agentId, principal, traceparent, message, workflow, RunCancellation.NONE);
+    }
+
+    /**
+     * As {@link #run}, cancellable: a cancelled run stops before resolution and before every tool call. When the run
+     * returns or fails, its own token is closed, so a thread it left behind performs no further tool calls.
+     */
+    public ConfiguredDefinitionAgent.Response run(String tenantId, String agentId, String principal, String traceparent,
+                                                  String message,
+                                                  nl.metafactory.agentruntime.workflowrun.WorkflowRunScope workflow,
+                                                  RunCancellation cancellation) {
+        if (cancellation.isCancelled()) {
+            throw new RunCancellation.RunCancelledException("run cancelled before it started");
+        }
         String traceId = TraceIds.fromTraceparentOrNew(traceparent);
         String runId = UUID.randomUUID().toString();
         MDC.put("runId", runId);
         MDC.put("traceId", traceId);
+        RunCancellation runToken = cancellation.forRun();
         try {
             var prepared = resolver.resolve(tenantId, agentId);
             var d = prepared.definition();
             var run = new RunContext(runId, traceId, d.tenantId(), d.agentId(), d.version(), d.contentHash(), principal,
-                    workflow);
+                    workflow, runToken);
             MDC.put("tenantId", run.tenantId());
             MDC.put("agentId", run.agentId());
             MDC.put("agentVersion", run.version());
             return agent.respond(new ConfiguredDefinitionAgent.Request(prepared, run, message));
         } finally {
+            runToken.cancel();
             for (String key : MDC_KEYS) {
                 MDC.remove(key);
             }

@@ -3,6 +3,13 @@
 # fallback, so a missing value fails startup. ProductionConfigGuard (service-common) additionally rejects
 # the repository's well-known local placeholder values. Never combine with the `local` profile.
 spring:
+  # A2A task store (non-blocking message/send): the runtime's own Postgres database, no fallback.
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  flyway:
+    clean-disabled: true
   security:
     oauth2:
       resourceserver:
@@ -72,6 +79,7 @@ openjcockpit:
       public-base-url: ${A2A_PUBLIC_BASE_URL}
   production-guard:
     required-secrets: >-
+      spring.datasource.password,
       openjcockpit.agent-service.client-secret,
       openjcockpit.llm.gateway.api-key,
       spring.ai.openai.api-key

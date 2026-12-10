@@ -71,7 +71,7 @@ class A2AStandaloneProfileTest {
             mockMvc.perform(get("/a2a/" + agent + "/.well-known/agent-card.json").with(caller))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.url").value("http://localhost:8082/a2a/" + agent))
-                    .andExpect(jsonPath("$.version").value("1.2.0"));
+                    .andExpect(jsonPath("$.version").value(agent.equals("software-developer") ? "1.3.0" : "1.2.0"));
             mockMvc.perform(post("/a2a/" + agent).contentType(MediaType.APPLICATION_JSON).content(SEND).with(caller))
                     .andExpect(status().isOk())
                     .andExpect(jsonPath("$.result.metadata.agentId").value(agent))
