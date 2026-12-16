@@ -77,6 +77,12 @@ class A2AServerContractTest {
         return post("/a2a/customer-support").contentType(MediaType.APPLICATION_JSON).content(body);
     }
 
+    /** Parses the JSON-RPC result with the SDK's own mapper, as A2A Java clients do. */
+    private static io.a2a.spec.Task sdkTask(String body) {
+        var result = com.google.gson.JsonParser.parseString(body).getAsJsonObject().get("result");
+        return io.a2a.json.JsonUtil.OBJECT_MAPPER.fromJson(result, io.a2a.spec.Task.class);
+    }
+
     @Test
     void unauthenticatedCallIsRejected() throws Exception {
         mockMvc.perform(rpc(SEND)).andExpect(status().isUnauthorized());
@@ -141,8 +147,7 @@ class A2AServerContractTest {
             Thread.sleep(20);
         }
 
-        var mapper = io.a2a.util.Utils.OBJECT_MAPPER; // the SDK's own mapper, as A2A Java clients parse it
-        var task = mapper.treeToValue(mapper.readTree(body).get("result"), io.a2a.spec.Task.class);
+        var task = sdkTask(body);
         org.assertj.core.api.Assertions.assertThat(task.getStatus().state()).isEqualTo(io.a2a.spec.TaskState.COMPLETED);
         org.assertj.core.api.Assertions.assertThat(task.getId()).isEqualTo(taskId);
         org.assertj.core.api.Assertions.assertThat(task.getArtifacts()).singleElement()
@@ -168,8 +173,7 @@ class A2AServerContractTest {
                         + taskId + "\"}}").with(tenant))
                 .andReturn().getResponse().getContentAsString();
 
-        var mapper = io.a2a.util.Utils.OBJECT_MAPPER; // the SDK's own mapper, as A2A Java clients parse it
-        var task = mapper.treeToValue(mapper.readTree(body).get("result"), io.a2a.spec.Task.class);
+        var task = sdkTask(body);
         org.assertj.core.api.Assertions.assertThat(task.getStatus().state()).isEqualTo(io.a2a.spec.TaskState.CANCELED);
     }
 

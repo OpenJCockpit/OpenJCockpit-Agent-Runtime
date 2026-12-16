@@ -2,7 +2,7 @@ package nl.metafactory.agentruntime.a2a;
 
 import com.embabel.agent.api.tool.Tool;
 import com.embabel.common.ai.model.ModelProvider;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import io.a2a.json.JsonUtil;
 import io.a2a.spec.AgentCard;
 import nl.metafactory.agentruntime.definition.tool.RegisteredAgentTool;
 import org.junit.jupiter.api.BeforeEach;
@@ -62,7 +62,7 @@ class AgentCardContractTest {
                         .with(jwt().jwt(j -> j.claim("tenant_id", "tenant-a"))))
                 .andExpect(status().isOk()).andReturn().getResponse().getContentAsString();
 
-        AgentCard card = new ObjectMapper().readValue(body, AgentCard.class);
+        AgentCard card = JsonUtil.fromJson(body, AgentCard.class);
         assertThat(card.protocolVersion()).isEqualTo("0.3.0");
         assertThat(card.url()).isEqualTo("http://embabel-agent-runtime:8082/a2a/customer-support");
         assertThat(card.preferredTransport()).isEqualTo("JSONRPC");

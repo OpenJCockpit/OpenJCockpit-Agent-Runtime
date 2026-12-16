@@ -27,8 +27,8 @@
         <java.version>25</java.version>
         <spring-ai.version>2.1.0</spring-ai.version>
         <embabel-agent.version>1.5.5</embabel-agent.version>
-        <a2a-sdk.version>0.3.2.Final</a2a-sdk.version>
-        <mcp-sdk.version>2.2.0</mcp-sdk.version>
+        <a2a-sdk.version>0.3.4</a2a-sdk.version>
+        <mcp-sdk.version>2.2.1</mcp-sdk.version>
         <bouncycastle.version>1.87</bouncycastle.version>
         <okhttp.version>5.5.1</okhttp.version>
         <jacoco.version>0.8.16</jacoco.version>
