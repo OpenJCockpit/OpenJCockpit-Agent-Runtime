@@ -42,7 +42,28 @@ jobs:
             **/target/surefire-reports/**
             **/target/site/jacoco/**
 
+  # The OpenJCockpit-frontend branch to build against: the branch of the same name while it exists there,
+  # so changes made in both repositories build together before either is merged, otherwise main.
+  frontend-ref:
+    runs-on: ubuntu-latest
+    outputs:
+      ref: ${{ steps.ref.outputs.ref }}
+    steps:
+      - id: ref
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          set -euo pipefail
+          if git ls-remote --exit-code --heads https://github.com/OpenJCockpit/OpenJCockpit-frontend.git "refs/heads/$BRANCH" >/dev/null; then
+            ref="$BRANCH"
+          else
+            ref=main
+          fi
+          echo "Building against OpenJCockpit-frontend@$ref"
+          echo "ref=$ref" >> "$GITHUB_OUTPUT"
+
   frontend:
+    needs: frontend-ref
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -56,6 +77,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           repository: OpenJCockpit/OpenJCockpit-frontend
+          ref: ${{ needs.frontend-ref.outputs.ref }}
           path: OpenJCockpit-frontend
 
       # The libraries and the lint configuration find their dependencies from their own checkout.
@@ -80,13 +102,15 @@ jobs:
         run: docker run --rm -v "$PWD:/w:ro" -w /w koalaman/shellcheck:v0.10.0 -S warning docker/*.sh
 
   image:
-    needs: [verify, frontend]
+    needs: [verify, frontend-ref, frontend]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
       - name: Build image
-        run: docker build --tag openjcockpit/embabel-agent-runtime:ci .
+        env:
+          OPENJCOCKPIT_FRONTEND_REF: ${{ needs.frontend-ref.outputs.ref }}
+        run: docker build --build-arg OPENJCOCKPIT_FRONTEND_REF="$OPENJCOCKPIT_FRONTEND_REF" --tag openjcockpit/embabel-agent-runtime:ci .
 
       - name: Image runs as a non-root user
         run: |
