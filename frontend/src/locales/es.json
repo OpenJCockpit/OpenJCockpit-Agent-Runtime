@@ -1,0 +1,638 @@
+{
+  "agentRuntime": {
+    "title": "Gestión de runtimes",
+    "runtime": "Runtime de agentes",
+    "allRuntimes": "Todos los runtimes",
+    "back": "Volver",
+    "tabs": "Páginas del runtime",
+    "loading": "Cargando…",
+    "retry": "Reintentar",
+    "dismiss": "Cerrar",
+    "readOnly": {
+      "role": "Puedes ver estos archivos. Para modificarlos se necesita el rol de administrador.",
+      "mount": "Los archivos de este runtime son de solo lectura. Monta la carpeta de definiciones con permiso de escritura para modificarlos aquí."
+    },
+    "unavailable": {
+      "title": "No se puede acceder a este runtime",
+      "hint": "Comprueba que esté en marcha y vuelve a intentarlo."
+    },
+    "kinds": {
+      "agents": {
+        "title": "Agentes",
+        "add": "Añadir archivo de agente",
+        "hint": "Archivos de agente: quién es un agente y cómo trabaja. Una vinculación añade su modelo, herramientas y reglas."
+      },
+      "skills": {
+        "title": "Skills",
+        "add": "Añadir skill",
+        "hint": "Instrucciones que un agente carga cuando las necesita. Cada skill es una carpeta con un SKILL.md."
+      },
+      "mcp-servers": {
+        "title": "Servidores MCP",
+        "add": "Añadir servidor MCP",
+        "hint": "Servidores MCP remotos cuyas herramientas pueden usar los agentes."
+      },
+      "guardrails": {
+        "title": "Guardrails",
+        "add": "Añadir guardrail",
+        "hint": "Controles del texto que entra y sale de un agente y sus herramientas. Un control fallido detiene la ejecución."
+      },
+      "policies": {
+        "title": "Políticas",
+        "add": "Añadir política",
+        "hint": "Qué herramientas pueden llamar los agentes y cuándo debe aprobarlo una persona. Se rechaza toda herramienta que ninguna política permita."
+      },
+      "agent-bindings": {
+        "title": "Vinculaciones de agentes",
+        "add": "Nuevo agente",
+        "hint": "Un agente que se puede publicar: sus instrucciones con un modelo, skills, herramientas, guardrails y políticas."
+      },
+      "a2a-agents": {
+        "title": "Registro A2A",
+        "add": "Añadir agente externo",
+        "hint": "Agentes en otros lugares, conocidos por la dirección de su Agent Card."
+      },
+      "llm-providers": {
+        "title": "Proveedores LLM",
+        "add": "Añadir proveedor",
+        "hint": "Dónde se ejecutan los modelos. Use a la vez tantos proveedores y pasarelas como necesite."
+      },
+      "model-profiles": {
+        "title": "Perfiles de modelo",
+        "add": "Añadir perfil de modelo",
+        "hint": "Un modelo con sus ajustes y alternativas, para elegir al configurar un agente."
+      },
+      "tools": {
+        "title": "Herramientas",
+        "hint": "Todas las herramientas que puede recibir un agente. Una política decide si realmente puede llamarlas."
+      },
+      "approvals": {
+        "title": "Aprobaciones",
+        "hint": "Llamadas a herramientas que esperan una decisión. La ejecución sigue en cuanto decida."
+      },
+      "audit": {
+        "title": "Registro de auditoría",
+        "hint": "Los últimos 200 cambios y decisiones."
+      },
+      "executions": {
+        "title": "Ejecuciones",
+        "hint": "Las últimas 200 ejecuciones."
+      },
+      "secrets": {
+        "title": "Secretos",
+        "add": "Añadir secreto",
+        "hint": "Credenciales de proveedores y servidores. Un valor se puede establecer o sustituir, pero nunca se muestra."
+      },
+      "settings": {
+        "title": "Ajustes del runtime",
+        "hint": "Cómo se inició este runtime. Procede de sus variables de entorno; cambiarlo requiere reiniciar."
+      }
+    },
+    "list": {
+      "loadFailed": "No se pudieron cargar los archivos.",
+      "empty": "Todavía no hay archivos",
+      "emptyHint": "Los archivos aparecen aquí cuando están en la carpeta {{kind}} del runtime.",
+      "invalid": "No válido"
+    },
+    "editor": {
+      "backToList": "Volver a la lista",
+      "content": "Markdown",
+      "contentHint": "El archivo completo, incluida la configuración entre las líneas ---.",
+      "id": "Nombre",
+      "idHint": "Se crea un archivo nuevo con este nombre. Usa palabras en minúsculas unidas por guiones, sin extensión. No se puede cambiar después.",
+      "idInvalid": "Usa letras minúsculas y cifras, con un solo guion entre palabras (64 caracteres como máximo).",
+      "create": "Crear archivo",
+      "created": "Se creó {{id}}.",
+      "save": "Guardar",
+      "saved": "Se guardó {{id}}.",
+      "undo": "Deshacer cambios",
+      "delete": "Eliminar",
+      "deleting": "Eliminando…",
+      "deleted": "Se eliminó {{id}}.",
+      "cancel": "Cancelar",
+      "deleteTitle": "¿Eliminar este archivo?",
+      "deleteMessage": "{{id}} se elimina del disco del runtime. Esta acción no se puede deshacer.",
+      "deleteFiles": "También se elimina: {{files}}",
+      "loadFailed": "No se pudo cargar el archivo.",
+      "otherFiles": "Otros archivos de este skill, no editables aquí: {{files}}",
+      "changedElsewhere": "Otra persona modificó o reemplazó este archivo mientras lo editabas. Copia el texto que quieras conservar y carga la versión actual.",
+      "discard": "Cargar la versión actual"
+    },
+    "errors": {
+      "DEFINITION_INVALID": "El archivo no es válido: {{reason}}",
+      "DEFINITION_CHANGED": "No se guardó: el archivo cambió desde que lo abriste.",
+      "DEFINITION_EXISTS": "Ya existe un archivo con este nombre.",
+      "DEFINITIONS_READ_ONLY": "No se guardó: los archivos de este runtime son de solo lectura.",
+      "RESOURCE_INVALID": "No válido: {{reason}}",
+      "RESOURCE_IN_USE": "No se eliminó porque lo usa: {{reason}}",
+      "AGENT_NOT_RUNNABLE": "Este agente no se puede ejecutar: {{reason}}",
+      "RESOURCE_EXISTS": "Este nombre ya está en uso.",
+      "SECRET_STORE_UNAVAILABLE": "Este runtime no puede guardar secretos: no tiene clave de cifrado (OPENJCOCKPIT_SECRETS_KEY).",
+      "TOO_MANY_TEST_RUNS": "Demasiadas ejecuciones de prueba a la vez. Inténtelo de nuevo cuando termine una."
+    },
+    "adminOnly": "Solo los administradores pueden ver esto.",
+    "groups": {
+      "agents": "Agentes",
+      "models": "Modelos",
+      "tools": "Herramientas",
+      "governance": "Gobernanza",
+      "operations": "Operaciones"
+    },
+    "dashboard": {
+      "tab": "Panel",
+      "lastDay": "Últimas 24 horas",
+      "completed": "Ejecuciones completadas",
+      "failed": "Ejecuciones fallidas",
+      "running": "En curso",
+      "approvals": "Pendientes de aprobación",
+      "agents": "Agentes activos",
+      "activeAgents": "Agentes publicados",
+      "noAgents": "Todavía no hay agentes publicados",
+      "noAgentsHint": "Configure un agente y publíquelo desde la pestaña Versiones.",
+      "noProviders": "Todavía no hay proveedores LLM",
+      "resources": "En este runtime",
+      "loadFailed": "No se pudo cargar el panel."
+    },
+    "form": {
+      "choose": "Elegir…",
+      "noChoices": "Todavía no hay nada para elegir.",
+      "missing": "Ya no está disponible",
+      "invalid": "No válido",
+      "disabled": "Desactivado",
+      "builtIn": "Integrado"
+    },
+    "common": {
+      "displayName": "Nombre visible",
+      "description": "Descripción",
+      "version": "Versión",
+      "tenants": "Tenants",
+      "tenantsHint": "Quién puede usarlo, uno por línea. Vacío significa todos los tenants, pero un agente necesita al menos uno.",
+      "labels": "Etiquetas",
+      "labelsHint": "Una por línea, como nombre: valor.",
+      "enabled": "Activado",
+      "enabledHint": "Al desactivarlo se detienen las nuevas ejecuciones que lo necesitan."
+    },
+    "resource": {
+      "settings": "Ajustes",
+      "general": "General",
+      "notes": "Notas",
+      "notesHint": "Solo para personas; el runtime no lo usa.",
+      "create": "Crear",
+      "empty": "Todavía no hay nada",
+      "loadFailed": "No se pudo cargar.",
+      "listFailed": "No se pudo cargar la lista.",
+      "deleteTitle": "¿Eliminar esto?",
+      "deleteMessage": "{{id}} se elimina de este runtime. No se puede deshacer.",
+      "usedBy": "Lo usa lo siguiente, por lo que no se puede eliminar:",
+      "activeAgent": "Agente publicado {{id}}"
+    },
+    "secret": {
+      "value": "Valor",
+      "hint": "Se guarda cifrado. No se vuelve a mostrar.",
+      "keep": "Hay un valor guardado. Déjelo vacío para conservarlo."
+    },
+    "fields": {
+      "source": {
+        "label": "Dónde está el valor",
+        "hint": "Los valores guardados requieren una clave de cifrado en el runtime."
+      },
+      "envName": {
+        "label": "Variable de entorno",
+        "hint": "El runtime solo lee los nombres que figuran en Ajustes del runtime."
+      },
+      "fileName": {
+        "label": "Nombre de archivo",
+        "hint": "Un archivo en la carpeta de secretos del runtime."
+      },
+      "providerType": {
+        "label": "Tipo",
+        "hint": "Para LiteLLM, OpenRouter, Bifrost, Portkey, vLLM, LM Studio y otros, elija compatible con OpenAI."
+      },
+      "baseUrl": {
+        "label": "URL base",
+        "hint": "Déjelo vacío para la dirección propia del proveedor. Obligatorio para Azure OpenAI y compatible con OpenAI; incluya /v1 si el servidor lo necesita."
+      },
+      "credentialRef": {
+        "label": "Secreto",
+        "hint": "El secreto con la clave de API o el token."
+      },
+      "apiVersion": {
+        "label": "Versión de la API",
+        "hint": "Por ejemplo, 2024-10-21."
+      },
+      "headers": {
+        "label": "Cabeceras adicionales",
+        "hint": "Una por línea, como Nombre: valor. Sin credenciales; para eso use un secreto."
+      },
+      "connectTimeoutSeconds": {
+        "label": "Tiempo de espera de conexión (segundos)",
+        "hint": "45 si está vacío."
+      },
+      "requestTimeoutSeconds": {
+        "label": "Tiempo de espera de solicitud (segundos)",
+        "hint": "600 si está vacío."
+      },
+      "maxRetries": {
+        "label": "Reintentos",
+        "hint": "De una llamada al modelo, de 0 a 10. Ninguno si está vacío."
+      },
+      "proxyUrl": {
+        "label": "Proxy HTTP",
+        "hint": "Por ejemplo, http://proxy:3128."
+      },
+      "providerRef": {
+        "label": "Proveedor",
+        "hint": "Elija un proveedor y un modelo, o un rol de modelo más abajo."
+      },
+      "model": {
+        "label": "Modelo",
+        "hint": "El nombre que usa el proveedor. Tras probar el proveedor, aquí se sugieren sus modelos."
+      },
+      "role": {
+        "label": "Rol de modelo del runtime",
+        "hint": "Un modelo de la propia configuración del runtime, por ejemplo mediante LiteLLM."
+      },
+      "temperature": {
+        "label": "Temperatura",
+        "hint": "De 0 a 2. Anthropic no lo acepta."
+      },
+      "topP": {
+        "label": "Top P",
+        "hint": "Mayor que 0 y como máximo 1. Anthropic no lo acepta."
+      },
+      "maxTokens": {
+        "label": "Máximo de tokens de salida",
+        "hint": "Por llamada al modelo."
+      },
+      "capabilities": {
+        "label": "Qué puede hacer el modelo",
+        "hint": "Sirve para comprobar si el modelo es adecuado para un agente."
+      },
+      "fallbacks": {
+        "label": "Alternativas",
+        "hint": "Se prueban en el orden en que las seleccione cuando falla una llamada a este modelo."
+      },
+      "transport": {
+        "label": "Transporte",
+        "hint": "Use SSE solo para servidores antiguos."
+      },
+      "url": {
+        "label": "URL",
+        "hint": "Tal como se alcanza desde el runtime."
+      },
+      "credentialHeader": {
+        "label": "Cabecera para el secreto",
+        "hint": "Vacío: se envía como Authorization: Bearer."
+      },
+      "timeoutSeconds": {
+        "label": "Tiempo de espera (segundos)",
+        "hint": "30 si está vacío."
+      },
+      "guardrailType": {
+        "label": "Control",
+        "hint": "Qué detiene una ejecución."
+      },
+      "stages": {
+        "label": "Se aplica a",
+        "hint": "Un control de JSON solo funciona con la respuesta."
+      },
+      "patterns": {
+        "label": "Patrones prohibidos",
+        "hint": "Expresiones regulares (RE2), una por línea."
+      },
+      "maxLength": {
+        "label": "Longitud máxima",
+        "hint": "En caracteres."
+      },
+      "requiredFields": {
+        "label": "Campos obligatorios",
+        "hint": "Campos que debe tener la respuesta JSON, uno por línea."
+      },
+      "mandatory": {
+        "label": "Obligatoria",
+        "hint": "Se aplica de inmediato a todos los agentes publicados, aunque no se elija."
+      },
+      "rules": {
+        "label": "Reglas",
+        "hint": "Se aplica la regla coincidente más estricta de todas las políticas."
+      },
+      "approvalTimeoutSeconds": {
+        "label": "Tiempo para aprobar (segundos)",
+        "hint": "900 si está vacío. Después se rechaza la llamada."
+      },
+      "cardUrl": {
+        "label": "Dirección de la Agent Card",
+        "hint": "Suele terminar en /.well-known/agent-card.json."
+      },
+      "agentRef": {
+        "label": "Archivo de agente",
+        "hint": "El archivo con las instrucciones."
+      },
+      "agentVersion": {
+        "label": "Versión requerida del archivo de agente",
+        "hint": "Vacío: cualquier versión."
+      },
+      "modelProfileRef": {
+        "label": "Perfil de modelo",
+        "hint": "El modelo que usa este agente, con sus alternativas."
+      },
+      "requiredCapabilities": {
+        "label": "Qué debe poder hacer el modelo",
+        "hint": "Se rechaza la publicación si el perfil de modelo no lo tiene."
+      },
+      "skills": {
+        "label": "Skills",
+        "hint": "Instrucciones que el agente puede cargar cuando las necesite."
+      },
+      "mcpServers": {
+        "label": "Herramientas de servidores MCP",
+        "hint": "El agente solo ve las herramientas que seleccione."
+      },
+      "tools": {
+        "label": "Herramientas del runtime",
+        "hint": "Herramientas integradas que se ofrecen al agente."
+      },
+      "guardrails": {
+        "label": "Guardrails",
+        "hint": "Además de los del archivo de agente."
+      },
+      "policies": {
+        "label": "Políticas",
+        "hint": "Las políticas obligatorias se aplican siempre también."
+      },
+      "runTimeoutSeconds": {
+        "label": "Duración máxima (segundos)",
+        "hint": "600 si está vacío, 3000 como máximo."
+      },
+      "maxToolCalls": {
+        "label": "Máximo de llamadas a herramientas",
+        "hint": "En una ejecución. 50 si está vacío."
+      },
+      "maxIterations": {
+        "label": "Máximo de llamadas al modelo",
+        "hint": "En una ejecución. 20 si está vacío, que es también el máximo."
+      },
+      "a2aEnabled": {
+        "label": "Publicar mediante A2A",
+        "hint": "Otros agentes podrán encontrar y llamar a este agente. Se aplica con la próxima versión publicada."
+      }
+    },
+    "options": {
+      "STORED": "Guardado en el runtime",
+      "ENV": "Variable de entorno",
+      "FILE": "Archivo",
+      "OPENAI": "OpenAI",
+      "ANTHROPIC": "Anthropic",
+      "AZURE_OPENAI": "Azure OpenAI",
+      "GEMINI": "Google Gemini",
+      "OLLAMA": "Ollama",
+      "OPENAI_COMPATIBLE": "Compatible con OpenAI",
+      "TOOLS": "Usar herramientas",
+      "STRUCTURED_OUTPUT": "Salida estructurada",
+      "VISION": "Ver imágenes",
+      "REASONING": "Razonamiento",
+      "LONG_CONTEXT": "Contexto largo",
+      "STREAMABLE_HTTP": "Streamable HTTP",
+      "SSE": "SSE",
+      "PII": "Datos personales",
+      "SECRET_LEAKAGE": "Credenciales filtradas",
+      "DENY_PATTERNS": "Patrones prohibidos",
+      "MAX_LENGTH": "Longitud máxima",
+      "JSON_OUTPUT": "La respuesta debe ser JSON",
+      "INPUT": "Pregunta",
+      "OUTPUT": "Respuesta",
+      "TOOL_INPUT": "Entrada de herramientas",
+      "TOOL_OUTPUT": "Salida de herramientas",
+      "ALLOW": "Permitir",
+      "REQUIRE_APPROVAL": "Pedir aprobación",
+      "DENY": "Denegar"
+    },
+    "rules": {
+      "rule": "Regla {{number}}",
+      "tools": "Herramientas",
+      "toolsHint": "Nombres de la página Herramientas, uno por línea. * equivale a cualquier texto.",
+      "effect": "Efecto",
+      "reason": "Motivo",
+      "add": "Añadir regla",
+      "remove": "Quitar regla {{number}}"
+    },
+    "check": {
+      "llm-providers": {
+        "title": "Conexión y modelos",
+        "hint": "Pide al proveedor sus modelos. No tiene coste.",
+        "action": "Probar y buscar modelos"
+      },
+      "mcp-servers": {
+        "title": "Conexión y herramientas",
+        "hint": "Se conecta al servidor y pide sus herramientas.",
+        "action": "Probar y buscar herramientas"
+      },
+      "a2a-agents": {
+        "title": "Agent Card",
+        "hint": "Lee la Agent Card: qué es el agente y qué puede hacer.",
+        "action": "Leer Agent Card"
+      },
+      "saveFirst": "Guarde primero los cambios; se prueban los ajustes guardados.",
+      "busy": "Conectando…",
+      "failed": "Error: {{reason}}",
+      "ok": "Conectado. Encontrado:",
+      "nothing": "No se encontró nada"
+    },
+    "health": {
+      "unknown": "Sin probar",
+      "ok": "Accesible",
+      "failed": "No accesible"
+    },
+    "agent": {
+      "active": "Activa: {{version}}",
+      "notPublished": "Sin publicar",
+      "tabs": "Páginas del agente",
+      "unsaved": "Tiene ajustes sin guardar. Guárdelos en la pestaña donde los cambió; esta pestaña usa los guardados.",
+      "newHint": "Esto crea un agente que puede seguir configurando, probar y después publicar.",
+      "descriptionHint": "Para qué sirve el agente. También lo ven otros agentes.",
+      "definitionHint": "Varios agentes pueden compartir un archivo de agente.",
+      "newDefinition": "Nuevo archivo de agente",
+      "instructions": "Instrucciones y objetivos",
+      "instructionsHint": "El papel del agente, sus objetivos y cómo debe trabajar. Se permiten títulos en Markdown.",
+      "instructionsShared": "Este es el texto del archivo de agente {{id}}. Otros agentes que lo usan también cambian cuando se vuelvan a publicar.",
+      "openFile": "Abrir el archivo completo",
+      "noProfiles": "Todavía no hay ningún perfil de modelo.",
+      "tenantsHint": "Quién puede usar este agente, uno por línea.",
+      "a2aAddress": "Una vez publicado, la Agent Card está en {{address}}",
+      "a2aOff": "A2A está desactivado en este runtime, así que no se puede llamar a ningún agente por esa vía."
+    },
+    "agentTabs": {
+      "general": "General",
+      "instructions": "Instrucciones y objetivos",
+      "model": "Modelo",
+      "skills": "Skills",
+      "mcp-servers": "Servidores MCP",
+      "tools": "Herramientas",
+      "guardrails": "Guardrails",
+      "policies": "Políticas",
+      "execution": "Ejecución",
+      "a2a": "Publicación A2A",
+      "versions": "Versiones",
+      "test": "Probar",
+      "history": "Historial"
+    },
+    "a2a": {
+      "published": "Publicados aquí",
+      "publishedHint": "Agentes de este runtime que otros pueden llamar mediante A2A.",
+      "none": "Ningún agente está publicado mediante A2A"
+    },
+    "versions": {
+      "hint": "Una versión es una copia fija de los ajustes guardados. Las ejecuciones ya iniciadas conservan la suya.",
+      "note": "Nota",
+      "publish": "Publicar ahora",
+      "draft": "Crear versión borrador",
+      "check": "Comprobar configuración",
+      "ok": "Listo. No se encontraron errores.",
+      "failed": "No se hizo por los problemas siguientes. La versión activa no ha cambiado.",
+      "loadFailed": "No se pudieron cargar las versiones.",
+      "empty": "Todavía no hay versiones",
+      "emptyHint": "Publique el agente para crear la primera.",
+      "version": "Versión",
+      "status": "Estado",
+      "created": "Creada",
+      "by": "{{date}} por {{user}}",
+      "actions": "Acciones",
+      "to": {
+        "VALIDATED": "Validar",
+        "PUBLISHED": "Publicar",
+        "ACTIVE": "Activar",
+        "DEPRECATED": "Desactivar",
+        "ARCHIVED": "Archivar"
+      },
+      "stopTitle": "¿Desactivar este agente?",
+      "stopMessage": "{{id}} deja de ejecutarse hasta que vuelva a activar una versión.",
+      "stopping": "Desactivando…"
+    },
+    "versionStatus": {
+      "DRAFT": "Borrador",
+      "VALIDATED": "Validada",
+      "PUBLISHED": "Publicada",
+      "ACTIVE": "Activa",
+      "DEPRECATED": "Obsoleta",
+      "ARCHIVED": "Archivada"
+    },
+    "severity": {
+      "ERROR": "Error",
+      "WARNING": "Aviso"
+    },
+    "test": {
+      "hint": "Una ejecución real: llama al modelo y a las herramientas. No hace falta publicar.",
+      "version": "Versión",
+      "saved": "Ajustes guardados",
+      "tenant": "Tenant",
+      "message": "Mensaje",
+      "run": "Ejecutar"
+    },
+    "executions": {
+      "one": "Ejecución",
+      "filter": "Agente",
+      "empty": "Todavía no hay ejecuciones",
+      "listFailed": "No se pudieron cargar las ejecuciones.",
+      "loadFailed": "No se pudo cargar la ejecución.",
+      "waiting": "La ejecución está en curso. Si una herramienta necesita permiso, espera en",
+      "agent": "Agente",
+      "version": "Versión",
+      "model": "Modelo",
+      "user": "Solicitado por",
+      "started": "Inicio",
+      "finished": "Fin",
+      "status": "Estado",
+      "tokens": "Tokens",
+      "usage": "Uso",
+      "usageText": "Llamadas al modelo: {{modelCalls}}. Llamadas a herramientas: {{toolCalls}}. Tokens: {{input}} de entrada, {{output}} de salida.",
+      "trace": "ID de traza",
+      "input": "Pregunta",
+      "notKept": "No se conserva porque un guardrail la bloqueó.",
+      "output": "Respuesta",
+      "events": "Qué ocurrió",
+      "at": "Hora",
+      "event": "Evento",
+      "subject": "Qué",
+      "detail": "Detalle"
+    },
+    "executionStatus": {
+      "RUNNING": "En curso",
+      "COMPLETED": "Completada",
+      "FAILED": "Fallida"
+    },
+    "eventTypes": {
+      "MODEL_CALL": "Modelo llamado",
+      "MODEL_FAILED": "Error del modelo",
+      "TOOL_CALL": "Herramienta llamada",
+      "TOOL_DENIED": "Herramienta rechazada",
+      "APPROVAL": "Aprobación"
+    },
+    "approvals": {
+      "loadFailed": "No se pudieron cargar las aprobaciones.",
+      "empty": "No hay nada pendiente de aprobación",
+      "question": "{{agent}} quiere llamar a {{tool}}",
+      "reason": "Motivo",
+      "policy": "Política",
+      "expires": "Caduca",
+      "input": "Con esta entrada:",
+      "execution": "Ver la ejecución",
+      "comment": "Comentario",
+      "approve": "Aprobar",
+      "reject": "Rechazar",
+      "approved": "{{tool}} aprobada.",
+      "rejected": "{{tool}} rechazada.",
+      "asked": "Solicitada",
+      "tool": "Herramienta",
+      "decidedBy": "Decidida por"
+    },
+    "approvalStatus": {
+      "PENDING": "Pendiente",
+      "APPROVED": "Aprobada",
+      "REJECTED": "Rechazada",
+      "EXPIRED": "Caducada"
+    },
+    "audit": {
+      "loadFailed": "No se pudo cargar el registro de auditoría.",
+      "empty": "Todavía no hay registros",
+      "at": "Hora",
+      "user": "Usuario",
+      "action": "Acción",
+      "subject": "Objeto",
+      "detail": "Detalle"
+    },
+    "tools": {
+      "loadFailed": "No se pudieron cargar las herramientas.",
+      "unavailable": "No se pudo acceder al servidor: {{reason}}",
+      "empty": "Todavía no hay herramientas",
+      "emptyHint": "Añada un servidor MCP para obtener herramientas.",
+      "tool": "Herramienta",
+      "from": "De",
+      "description": "Descripción",
+      "usedBy": "Usada por",
+      "runtime": "El runtime"
+    },
+    "settings": {
+      "loadFailed": "No se pudieron cargar los ajustes.",
+      "on": "Activado",
+      "off": "Desactivado",
+      "mode": "Modo",
+      "integrated": "Conectado a un servicio de agentes",
+      "standalone": "Independiente",
+      "authentication": "Inicio de sesión",
+      "database": "Base de datos",
+      "databases": {
+        "POSTGRESQL": "PostgreSQL",
+        "FILE": "Archivo en este runtime",
+        "MEMORY": "En memoria; se pierde al reiniciar"
+      },
+      "aiProvider": "Proveedor de IA predeterminado",
+      "modelRoles": "Roles de modelo",
+      "guardrails": "Guardrails integrados",
+      "a2a": "A2A",
+      "a2aBaseUrl": "Dirección A2A",
+      "secretStorage": "Guardar secretos",
+      "secretEnvNames": "Variables de entorno permitidas",
+      "secretDirectory": "Carpeta de secretos"
+    }
+  }
+}

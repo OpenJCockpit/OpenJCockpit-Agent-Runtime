@@ -1,5 +1,7 @@
 package nl.metafactory.agentruntime.definition.config;
 
+import nl.metafactory.agentruntime.controlplane.history.RunRecorder;
+import nl.metafactory.agentruntime.definition.resolver.PublishedAgentLookup;
 import nl.metafactory.agentruntime.config.AgentGatewayModelRegistrar;
 import nl.metafactory.agentruntime.definition.binding.AgentTenantBindings;
 import nl.metafactory.agentruntime.definition.binding.RemoteAgentTenantBindings;
@@ -124,7 +126,7 @@ public class AgentDefinitionConfiguration {
                                                     LocalSkillInventory localSkills,
                                                     ObjectProvider<LastKnownGoodStore> lkg,
                                                     ToolRegistry tools, GuardrailPolicyEnforcer guardrails,
-                                                    ModelAliasCatalog models) {
+                                                    ModelAliasCatalog models, PublishedAgentLookup published) {
         var available = new EnumMap<SourceKind, AgentDefinitionProvider>(SourceKind.class);
         var skillProviders = new ArrayList<SkillPackageProvider>();
         if (properties.getLitellm().getRegistryUrl() != null && !properties.getLitellm().getRegistryUrl().isBlank()) {
@@ -140,20 +142,22 @@ public class AgentDefinitionConfiguration {
         var selector = new SourceChainSelector(SourceOrder.order(available, properties.getSourcePriority()),
                 new ConfiguredFallbackPolicy(properties.getFallback()));
         return new AgentDefinitionResolver(bindings, selector, new SkillResolver(skillProviders),
-                new ToolAccessPolicy(tools), guardrails, models, Clock.systemUTC(), store);
+                new ToolAccessPolicy(tools), guardrails, models, Clock.systemUTC(), store,
+                published);
     }
 
     @Bean
-    AgentRunService agentRunService(AgentDefinitionResolver resolver, ConfiguredDefinitionAgent agent) {
-        return new AgentRunService(resolver, agent);
+    AgentRunService agentRunService(AgentDefinitionResolver resolver, ConfiguredDefinitionAgent agent,
+                                    RunRecorder recorder) {
+        return new AgentRunService(resolver, agent, recorder);
     }
 
     @Bean
     CatalogAgentRuns catalogAgentRuns(AgentTenantBindings bindings, AgentMarkdownParser parser,
                                       LocalSkillInventory localSkills, ToolRegistry tools,
                                       GuardrailPolicyEnforcer guardrails, ModelAliasCatalog models,
-                                      ConfiguredDefinitionAgent agent) {
-        return new CatalogAgentRuns(bindings, parser, localSkills, tools, guardrails, models, agent);
+                                      ConfiguredDefinitionAgent agent, RunRecorder recorder) {
+        return new CatalogAgentRuns(bindings, parser, localSkills, tools, guardrails, models, agent, recorder);
     }
 
     static LiteLlmHttpClient litellmRegistry(AgentDefinitionProperties.LiteLlm litellm) {

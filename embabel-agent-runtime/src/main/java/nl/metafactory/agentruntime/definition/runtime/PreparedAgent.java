@@ -1,6 +1,7 @@
 package nl.metafactory.agentruntime.definition.runtime;
 
 import com.embabel.agent.api.validation.guardrails.GuardRail;
+import nl.metafactory.agentruntime.controlplane.agent.ManagedAgent;
 import nl.metafactory.agentruntime.definition.model.ResolvedAgentDefinition;
 import nl.metafactory.agentruntime.definition.skill.SkillPackage;
 import nl.metafactory.agentruntime.definition.tool.RegisteredAgentTool;
@@ -13,8 +14,15 @@ public record PreparedAgent(
         List<SkillPackage> skills,
         List<RegisteredAgentTool> tools,
         List<GuardRail> guardRails,
-        String description
+        String description,
+        ManagedAgent managed
 ) {
+
+    /** An agent from a definition file, without the control plane. */
+    public PreparedAgent(ResolvedAgentDefinition definition, List<SkillPackage> skills, List<RegisteredAgentTool> tools,
+                         List<GuardRail> guardRails, String description) {
+        this(definition, skills, tools, guardRails, description, null);
+    }
 
     public PreparedAgent {
         Objects.requireNonNull(definition, "definition");

@@ -64,6 +64,22 @@ class SnapshotBoundToolTest {
     }
 
     @Test
+    void aRunThatEndedWhileTheCallWaitedForApprovalDoesNotInvokeTheTool() {
+        var cancellation = new RunCancellation();
+        var run = new RunContext("run-1", "trace-1", "local", "support", "1", "hash", "carol", null, cancellation);
+        var tool = Tool.create("mail_send", "send", input -> {
+            throw new AssertionError("invoked");
+        });
+        var bound = new SnapshotBoundTool(new RegisteredAgentTool("mail.send", tool), Set.of("mail.send"), (r, t) -> {
+            cancellation.cancel();
+            return ToolCallAuthorizer.Decision.allow();
+        }, run);
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> bound.call("{}"))
+                .isInstanceOf(RunCancellation.RunCancelledException.class).hasMessageContaining("run ended");
+    }
+
+    @Test
     void aCancelledRunInvokesNoFurtherToolAndDoesNotAskThePolicy() {
         var invoked = new java.util.concurrent.atomic.AtomicBoolean();
         var tool = Tool.create("git_write_file", "write", input -> {

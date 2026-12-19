@@ -3,9 +3,11 @@ package nl.metafactory.agentruntime.a2a;
 import nl.metafactory.agentruntime.definition.config.AgentDefinitionProperties;
 import nl.metafactory.agentruntime.definition.model.AgentResolutionException;
 import nl.metafactory.agentruntime.definition.resolver.AgentDefinitionResolver;
+import nl.metafactory.agentruntime.definition.resolver.PublishedAgentLookup;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -17,6 +19,8 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 import tools.jackson.databind.node.ObjectNode;
 
+import java.util.List;
+
 @RestController
 @ConditionalOnProperty(name = "openjcockpit.agent-definitions.a2a.enabled", havingValue = "true")
 public class AgentCardController {
@@ -25,11 +29,34 @@ public class AgentCardController {
 
     private final AgentDefinitionResolver resolver;
     private final AgentDefinitionProperties properties;
+    private final PublishedAgentLookup published;
     private final JsonMapper json = JsonMapper.builder().build();
 
-    public AgentCardController(AgentDefinitionResolver resolver, AgentDefinitionProperties properties) {
+    public AgentCardController(AgentDefinitionResolver resolver, AgentDefinitionProperties properties,
+                               PublishedAgentLookup published) {
+        this.published = published;
         this.resolver = resolver;
         this.properties = properties;
+    }
+
+    /**
+     * The cards of the agents published in this runtime that the caller's tenant may call; the agent service offers
+     * them in the workflow designer. Agents that only have a definition file are not listed.
+     */
+    @GetMapping(path = "/a2a", produces = MediaType.APPLICATION_JSON_VALUE)
+    public ResponseEntity<List<JsonNode>> cards(@AuthenticationPrincipal Jwt jwt) {
+        String tenant = jwt == null ? null : jwt.getClaimAsString(properties.getTenantClaim());
+        if (tenant == null || tenant.isBlank()) {
+            log.warn("a2a.cards.refused reason=missing-tenant-claim");
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
+        }
+        try {
+            return ResponseEntity.ok(published.a2aCards(tenant).stream()
+                    .map(card -> build(card.agentId(), card.version(), card.description())).toList());
+        } catch (AgentResolutionException e) {
+            log.warn("a2a.cards.unavailable failure={}", e.failure());
+            return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE).build();
+        }
     }
 
     @GetMapping(path = {"/a2a/{agentId}/.well-known/agent-card.json", "/a2a/{agentId}/.well-known/agent.json"},
@@ -37,6 +64,12 @@ public class AgentCardController {
     public ResponseEntity<JsonNode> card(@PathVariable String agentId, @AuthenticationPrincipal Jwt jwt) {
         String tenant = jwt == null ? null : jwt.getClaimAsString(properties.getTenantClaim());
         try {
+            var published = this.published.card(tenant, agentId);
+            if (published.isPresent()) {
+                return published.filter(PublishedAgentLookup.Card::a2a)
+                        .map(card -> ResponseEntity.ok(build(card.agentId(), card.version(), card.description())))
+                        .orElseGet(() -> ResponseEntity.notFound().build());
+            }
             var prepared = resolver.resolve(tenant, agentId);
             return ResponseEntity.ok(build(prepared.definition().agentId(), prepared.definition().version(),
                     prepared.description()));

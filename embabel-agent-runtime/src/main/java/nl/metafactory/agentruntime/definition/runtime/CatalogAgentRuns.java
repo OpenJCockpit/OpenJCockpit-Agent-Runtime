@@ -1,5 +1,6 @@
 package nl.metafactory.agentruntime.definition.runtime;
 
+import nl.metafactory.agentruntime.controlplane.history.RunRecorder;
 import nl.metafactory.agentruntime.definition.binding.AgentTenantBindings;
 import nl.metafactory.agentruntime.definition.guardrail.GuardrailPolicyEnforcer;
 import nl.metafactory.agentruntime.definition.resolver.AgentDefinitionResolver;
@@ -26,10 +27,18 @@ public class CatalogAgentRuns {
     private final GuardrailPolicyEnforcer guardrails;
     private final ModelAliasCatalog models;
     private final ConfiguredDefinitionAgent agent;
+    private final RunRecorder recorder;
 
     public CatalogAgentRuns(AgentTenantBindings bindings, AgentMarkdownParser parser, SkillPackageProvider skills,
                             ToolRegistry tools, GuardrailPolicyEnforcer guardrails, ModelAliasCatalog models,
                             ConfiguredDefinitionAgent agent) {
+        this(bindings, parser, skills, tools, guardrails, models, agent, RunRecorder.NONE);
+    }
+
+    public CatalogAgentRuns(AgentTenantBindings bindings, AgentMarkdownParser parser, SkillPackageProvider skills,
+                            ToolRegistry tools, GuardrailPolicyEnforcer guardrails, ModelAliasCatalog models,
+                            ConfiguredDefinitionAgent agent, RunRecorder recorder) {
+        this.recorder = recorder;
         this.bindings = bindings;
         this.parser = parser;
         this.skills = skills;
@@ -44,6 +53,6 @@ public class CatalogAgentRuns {
                 FallbackPolicy.NONE);
         var resolver = new AgentDefinitionResolver(bindings, selector, new SkillResolver(List.of(skills)),
                 new ToolAccessPolicy(tools), guardrails, models, Clock.systemUTC());
-        return new AgentRunService(resolver, agent);
+        return new AgentRunService(resolver, agent, recorder);
     }
 }

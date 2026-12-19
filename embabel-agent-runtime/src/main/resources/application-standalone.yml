@@ -1,3 +1,10 @@
+# Published agents, secrets and history must survive a restart, also without Postgres.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:h2:file:${RUNTIME_DATA_DIR:./data}/runtime;MODE=PostgreSQL}
+    username: ${DB_USERNAME:sa}
+    password: ${DB_PASSWORD:}
+
 embabel:
   models:
     llms:

@@ -1,4 +1,8 @@
 **/target
+**/node_modules
+frontend/dist
+frontend/coverage
+frontend/.hub
 .git
 .github
 .idea

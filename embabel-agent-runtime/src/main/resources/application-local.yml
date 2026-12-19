@@ -25,6 +25,8 @@ openjcockpit:
   # Management plane (tenant bindings, workflow runs, tool-call policy); any host or HTTPS URL works.
   agent-service:
     base-url: ${EMBABEL_AGENT_SERVICE_BASE_URL:http://embabel-agent-service:8081}
+  runtime:
+    base-url: ${RUNTIME_BASE_URL:http://embabel-agent-runtime:8082}
   # Agents' git tools reach the git MCP server through LiteLLM (mcp_servers.openjcockpit_git, granted to the
   # runtime's model key by local-seed).
   git-workspace:

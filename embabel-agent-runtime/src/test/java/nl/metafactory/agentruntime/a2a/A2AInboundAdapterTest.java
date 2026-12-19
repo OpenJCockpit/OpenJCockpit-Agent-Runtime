@@ -5,6 +5,7 @@ import com.embabel.common.core.validation.ValidationSeverity;
 import nl.metafactory.agentruntime.definition.config.AgentDefinitionProperties;
 import nl.metafactory.agentruntime.definition.model.AgentResolutionException;
 import nl.metafactory.agentruntime.definition.model.ResolutionFailure;
+import nl.metafactory.agentruntime.definition.resolver.PublishedAgentLookup;
 import nl.metafactory.agentruntime.definition.runtime.AgentRunService;
 import nl.metafactory.agentruntime.definition.runtime.ConfiguredDefinitionAgent;
 import nl.metafactory.agentruntime.gitworkspace.GitWorkspaceProperties;
@@ -39,7 +40,7 @@ class A2AInboundAdapterTest {
         db = new TaskStoreDatabase();
         store = db.store(TaskStoreDatabase.config(4), executor, java.time.Clock.systemUTC());
         adapter = new A2AInboundAdapter(runs, new AgentDefinitionProperties(), mock(WorkflowRunScopeResolver.class),
-                new GitWorkspaceProperties(), store);
+                new GitWorkspaceProperties(), store, PublishedAgentLookup.NONE);
     }
 
     private static Jwt token() {

@@ -10,6 +10,7 @@ import com.embabel.agent.api.validation.guardrails.GuardRailViolationException;
 import nl.metafactory.agentruntime.definition.config.AgentDefinitionProperties;
 import nl.metafactory.agentruntime.definition.model.AgentResolutionException;
 import nl.metafactory.agentruntime.definition.model.ResolutionFailure;
+import nl.metafactory.agentruntime.definition.resolver.PublishedAgentLookup;
 import nl.metafactory.agentruntime.definition.runtime.AgentRunService;
 import nl.metafactory.agentruntime.definition.runtime.ConfiguredDefinitionAgent;
 import nl.metafactory.agentruntime.definition.runtime.RunCancellation;
@@ -43,6 +44,7 @@ public class A2AInboundAdapter {
     private final WorkflowRunScopeResolver runScopes;
     private final GitWorkspaceProperties gitWorkspaceProperties;
     private final A2ATaskStore tasks;
+    private final PublishedAgentLookup published;
     private final JsonMapper json = JsonMapper.builder().build();
 
     static final int MAX_CONTEXT_ID_CHARS = 256;
@@ -51,7 +53,8 @@ public class A2AInboundAdapter {
 
     public A2AInboundAdapter(AgentRunService runs, AgentDefinitionProperties properties,
                              WorkflowRunScopeResolver runScopes, GitWorkspaceProperties gitWorkspaceProperties,
-                             A2ATaskStore tasks) {
+                             A2ATaskStore tasks, PublishedAgentLookup published) {
+        this.published = published;
         this.runs = runs;
         this.tasks = tasks;
         this.properties = properties;
@@ -138,6 +141,14 @@ public class A2AInboundAdapter {
         String contextId = text(message, "contextId");
         if (contextId != null && contextId.length() > MAX_CONTEXT_ID_CHARS) {
             return error(id, A2AProtocol.INVALID_PARAMS, "contextId too long", null);
+        }
+        try {
+            if (published.card(tenant, agentId).filter(card -> !card.a2a()).isPresent()) {
+                return error(id, A2AProtocol.INVALID_REQUEST, "Request not permitted", Map.of("reason", "NOT_PUBLISHED"));
+            }
+        } catch (AgentResolutionException e) {
+            var failure = classify(agentId, e);
+            return error(id, failure.code(), failure.message(), Map.of("reason", failure.reason()));
         }
         if (!blocking(params)) {
             return submit(agentId, id, jwt, tenant, contextId,

@@ -115,7 +115,7 @@ openjcockpit:
     realm-url: ${openjcockpit.keycloak.url}/realms/${openjcockpit.keycloak.realm}
   security:
     # false: no Keycloak at all -- every request is permitted as one fixed local identity (openjcockpit.dev.identity)
-    # and the agent service is not called. Refused next to profile prod.
+    # and the agent service only gets the registration. Refused next to profile prod.
     keycloak:
       enabled: ${ENABLE_KEYCLOAK:true}
     # Issuer of every accepted token (Keycloak pins it with KC_HOSTNAME).
@@ -132,6 +132,16 @@ openjcockpit:
     client-secret: ${AGENT_RUNTIME_CLIENT_SECRET:}
     connect-timeout: ${AGENT_SERVICE_CONNECT_TIMEOUT:5s}
     read-timeout: ${AGENT_SERVICE_READ_TIMEOUT:15s}
+  # How this runtime reports itself to the agent service, which lists it in the dashboard (Runtime Management)
+  # and then checks its readiness. The id must be unique per runtime. The base URL is where the agent service
+  # reaches this runtime; blank, or no agent service above -> it does not register.
+  runtime:
+    id: ${RUNTIME_ID:main}
+    name: ${RUNTIME_NAME:Agent runtime}
+    base-url: ${RUNTIME_BASE_URL:}
+  # The built management frontend (frontend/dist), served publicly under /management-ui/.
+  management-ui:
+    location: ${MANAGEMENT_UI_LOCATION:file:/app/management-ui/}
   # Agents' git tools (git.list_files/read_file/write_file) reach the git MCP server through LiteLLM.
   # Blank gateway -> the git tools report "unavailable".
   git-workspace:
@@ -197,6 +207,16 @@ openjcockpit:
         cancel-timeout: ${A2A_TASKS_CANCEL_TIMEOUT:30s}
         # below spring.lifecycle.timeout-per-shutdown-phase, so the drain finishes within the shutdown phase
         shutdown-grace: ${A2A_TASKS_SHUTDOWN_GRACE:45s}
+
+  # Credentials of LLM providers, MCP servers and other agents. A secret refers to one of these environment variables,
+  # to a file in the directory, or is stored encrypted in the database (needs a key: openssl rand -base64 32).
+  secrets:
+    key: ${OPENJCOCKPIT_SECRETS_KEY:}
+    env-names: ${OPENJCOCKPIT_SECRETS_ENV_NAMES:OPENAI_API_KEY,ANTHROPIC_API_KEY,AZURE_OPENAI_API_KEY,GEMINI_API_KEY,OPENROUTER_API_KEY,LITELLM_VIRTUAL_KEY,RUNTIME_SECRET_*}
+    directory: ${OPENJCOCKPIT_SECRETS_DIR:/run/secrets/openjcockpit}
+  # History of runs, with their input and output.
+  executions:
+    retention: ${EXECUTIONS_RETENTION:30d}
 
 logging:
   level:

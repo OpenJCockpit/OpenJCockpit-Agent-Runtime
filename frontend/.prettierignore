@@ -1,0 +1,7 @@
+node_modules
+dist
+coverage
+.hub
+package-lock.json
+*.md
+*.module.scss.d.ts
