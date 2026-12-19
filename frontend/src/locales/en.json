@@ -1,0 +1,638 @@
+{
+  "agentRuntime": {
+    "title": "Runtime Management",
+    "runtime": "Agent runtime",
+    "allRuntimes": "All runtimes",
+    "back": "Back",
+    "tabs": "Runtime pages",
+    "loading": "Loading…",
+    "retry": "Try again",
+    "dismiss": "Dismiss",
+    "readOnly": {
+      "role": "You can view these files. Changing them needs the administrator role.",
+      "mount": "The files of this runtime are read-only. Mount the definitions folder writable to change them here."
+    },
+    "unavailable": {
+      "title": "This runtime is not reachable",
+      "hint": "Check that it is running, then try again."
+    },
+    "kinds": {
+      "agents": {
+        "title": "Agents",
+        "add": "Add agent file",
+        "hint": "Agent files: who an agent is and how it works. An agent binding adds its model, tools and rules."
+      },
+      "skills": {
+        "title": "Skills",
+        "add": "Add skill",
+        "hint": "Instructions an agent can load when it needs them. Each skill is a folder with a SKILL.md."
+      },
+      "mcp-servers": {
+        "title": "MCP servers",
+        "add": "Add MCP server",
+        "hint": "Remote MCP servers whose tools agents can use."
+      },
+      "guardrails": {
+        "title": "Guardrails",
+        "add": "Add guardrail",
+        "hint": "Checks on the text that goes into and comes out of an agent and its tools. A failed check stops the run."
+      },
+      "policies": {
+        "title": "Policies",
+        "add": "Add policy",
+        "hint": "Which tools agents may call, and when a person must approve. A tool that no policy allows is refused."
+      },
+      "agent-bindings": {
+        "title": "Agent bindings",
+        "add": "New agent",
+        "hint": "An agent that can be published: its instructions together with a model, skills, tools, guardrails and policies."
+      },
+      "a2a-agents": {
+        "title": "A2A registry",
+        "add": "Add external agent",
+        "hint": "Agents elsewhere, known by the address of their Agent Card."
+      },
+      "llm-providers": {
+        "title": "LLM providers",
+        "add": "Add provider",
+        "hint": "Where models run. Use as many providers and gateways at the same time as you need."
+      },
+      "model-profiles": {
+        "title": "Model profiles",
+        "add": "Add model profile",
+        "hint": "A model with its settings and fallbacks, to choose from when configuring an agent."
+      },
+      "tools": {
+        "title": "Tools",
+        "hint": "Every tool an agent can be given. A policy decides whether it may really call the tool."
+      },
+      "approvals": {
+        "title": "Approvals",
+        "hint": "Tool calls that wait for a decision. The run continues as soon as you decide."
+      },
+      "audit": {
+        "title": "Audit log",
+        "hint": "The latest 200 changes and decisions."
+      },
+      "executions": {
+        "title": "Executions",
+        "hint": "The latest 200 runs."
+      },
+      "secrets": {
+        "title": "Secrets",
+        "add": "Add secret",
+        "hint": "Credentials for providers and servers. A value can be set or replaced, but is never shown."
+      },
+      "settings": {
+        "title": "Runtime settings",
+        "hint": "How this runtime was started. These come from its environment variables; changing them needs a restart."
+      }
+    },
+    "list": {
+      "loadFailed": "The files could not be loaded.",
+      "empty": "No files yet",
+      "emptyHint": "Files appear here once they are in the {{kind}} folder of the runtime.",
+      "invalid": "Invalid"
+    },
+    "editor": {
+      "backToList": "Back to the list",
+      "content": "Markdown",
+      "contentHint": "The complete file, including the settings between the --- lines.",
+      "id": "Name",
+      "idHint": "A new file is created with this name. Use lowercase words joined by hyphens, without an extension. It cannot be changed later.",
+      "idInvalid": "Use lowercase letters and digits, with single hyphens between words (64 characters at most).",
+      "create": "Create file",
+      "created": "{{id}} created.",
+      "save": "Save",
+      "saved": "{{id}} saved.",
+      "undo": "Undo changes",
+      "delete": "Delete",
+      "deleting": "Deleting…",
+      "deleted": "{{id}} deleted.",
+      "cancel": "Cancel",
+      "deleteTitle": "Delete this file?",
+      "deleteMessage": "{{id}} is deleted from the disk of the runtime. This cannot be undone.",
+      "deleteFiles": "Also deleted: {{files}}",
+      "loadFailed": "The file could not be loaded.",
+      "otherFiles": "Other files in this skill, not editable here: {{files}}",
+      "changedElsewhere": "Someone else changed or replaced this file while you were editing. Copy the text you want to keep, then load the current version.",
+      "discard": "Load the current version"
+    },
+    "errors": {
+      "DEFINITION_INVALID": "The file is not valid: {{reason}}",
+      "DEFINITION_CHANGED": "Not saved: the file was changed since you opened it.",
+      "DEFINITION_EXISTS": "A file with this name already exists.",
+      "DEFINITIONS_READ_ONLY": "Not saved: the files of this runtime are read-only.",
+      "RESOURCE_INVALID": "Not valid: {{reason}}",
+      "RESOURCE_IN_USE": "Not deleted, because it is used by: {{reason}}",
+      "AGENT_NOT_RUNNABLE": "This agent cannot run: {{reason}}",
+      "RESOURCE_EXISTS": "This name is already in use.",
+      "SECRET_STORE_UNAVAILABLE": "This runtime cannot store secrets: it has no encryption key (OPENJCOCKPIT_SECRETS_KEY).",
+      "TOO_MANY_TEST_RUNS": "Too many test runs at the same time. Try again when one has finished."
+    },
+    "adminOnly": "Only administrators can see this.",
+    "groups": {
+      "agents": "Agents",
+      "models": "Models",
+      "tools": "Tools",
+      "governance": "Governance",
+      "operations": "Operations"
+    },
+    "dashboard": {
+      "tab": "Dashboard",
+      "lastDay": "Last 24 hours",
+      "completed": "Completed runs",
+      "failed": "Failed runs",
+      "running": "Running now",
+      "approvals": "Waiting for approval",
+      "agents": "Active agents",
+      "activeAgents": "Published agents",
+      "noAgents": "No agent is published yet",
+      "noAgentsHint": "Configure an agent and publish it from its Versions tab.",
+      "noProviders": "No LLM provider yet",
+      "resources": "On this runtime",
+      "loadFailed": "The dashboard could not be loaded."
+    },
+    "form": {
+      "choose": "Choose…",
+      "noChoices": "There is nothing to choose from yet.",
+      "missing": "No longer available",
+      "invalid": "Invalid",
+      "disabled": "Disabled",
+      "builtIn": "Built in"
+    },
+    "common": {
+      "displayName": "Display name",
+      "description": "Description",
+      "version": "Version",
+      "tenants": "Tenants",
+      "tenantsHint": "Who may use it, one per line. Empty means every tenant, but an agent needs at least one.",
+      "labels": "Labels",
+      "labelsHint": "One per line, as name: value.",
+      "enabled": "Enabled",
+      "enabledHint": "Disabling stops new runs that need it."
+    },
+    "resource": {
+      "settings": "Settings",
+      "general": "General",
+      "notes": "Notes",
+      "notesHint": "For people only; the runtime does not use it.",
+      "create": "Create",
+      "empty": "Nothing here yet",
+      "loadFailed": "It could not be loaded.",
+      "listFailed": "The list could not be loaded.",
+      "deleteTitle": "Delete this?",
+      "deleteMessage": "{{id}} is deleted from this runtime. This cannot be undone.",
+      "usedBy": "Used by the following, so it cannot be deleted:",
+      "activeAgent": "Published agent {{id}}"
+    },
+    "secret": {
+      "value": "Value",
+      "hint": "Stored encrypted. It is never shown again.",
+      "keep": "A value is stored. Leave this empty to keep it."
+    },
+    "fields": {
+      "source": {
+        "label": "Where the value is",
+        "hint": "Stored values need an encryption key on the runtime."
+      },
+      "envName": {
+        "label": "Environment variable",
+        "hint": "The runtime only reads the names listed under Runtime settings."
+      },
+      "fileName": {
+        "label": "File name",
+        "hint": "A file in the secrets folder of the runtime."
+      },
+      "providerType": {
+        "label": "Type",
+        "hint": "For LiteLLM, OpenRouter, Bifrost, Portkey, vLLM, LM Studio and others, choose OpenAI-compatible."
+      },
+      "baseUrl": {
+        "label": "Base URL",
+        "hint": "Leave empty for the provider's own address. Required for Azure OpenAI and OpenAI-compatible; include /v1 if the server needs it."
+      },
+      "credentialRef": {
+        "label": "Secret",
+        "hint": "The secret with the API key or token."
+      },
+      "apiVersion": {
+        "label": "API version",
+        "hint": "For example 2024-10-21."
+      },
+      "headers": {
+        "label": "Extra headers",
+        "hint": "One per line, as Name: value. No credentials; use a secret for those."
+      },
+      "connectTimeoutSeconds": {
+        "label": "Connect timeout (seconds)",
+        "hint": "45 when empty."
+      },
+      "requestTimeoutSeconds": {
+        "label": "Request timeout (seconds)",
+        "hint": "600 when empty."
+      },
+      "maxRetries": {
+        "label": "Retries",
+        "hint": "Of one model call, 0 to 10. None when empty."
+      },
+      "proxyUrl": {
+        "label": "HTTP proxy",
+        "hint": "For example http://proxy:3128."
+      },
+      "providerRef": {
+        "label": "Provider",
+        "hint": "Choose a provider and a model, or a model role below."
+      },
+      "model": {
+        "label": "Model",
+        "hint": "The name the provider uses. After testing the provider, its models are suggested here."
+      },
+      "role": {
+        "label": "Model role of the runtime",
+        "hint": "A model from the runtime's own configuration, such as through LiteLLM."
+      },
+      "temperature": {
+        "label": "Temperature",
+        "hint": "0 to 2. Anthropic does not accept it."
+      },
+      "topP": {
+        "label": "Top P",
+        "hint": "Above 0, at most 1. Anthropic does not accept it."
+      },
+      "maxTokens": {
+        "label": "Maximum output tokens",
+        "hint": "Per model call."
+      },
+      "capabilities": {
+        "label": "What the model can do",
+        "hint": "Used to check whether the model suits an agent."
+      },
+      "fallbacks": {
+        "label": "Fallbacks",
+        "hint": "Tried in the order you select them when a call to this model fails."
+      },
+      "transport": {
+        "label": "Transport",
+        "hint": "Use SSE only for older servers."
+      },
+      "url": {
+        "label": "URL",
+        "hint": "As reachable from the runtime."
+      },
+      "credentialHeader": {
+        "label": "Header for the secret",
+        "hint": "Empty: sent as Authorization: Bearer."
+      },
+      "timeoutSeconds": {
+        "label": "Timeout (seconds)",
+        "hint": "30 when empty."
+      },
+      "guardrailType": {
+        "label": "Check",
+        "hint": "What stops a run."
+      },
+      "stages": {
+        "label": "Applied to",
+        "hint": "A JSON check only works on the answer."
+      },
+      "patterns": {
+        "label": "Forbidden patterns",
+        "hint": "Regular expressions (RE2), one per line."
+      },
+      "maxLength": {
+        "label": "Maximum length",
+        "hint": "In characters."
+      },
+      "requiredFields": {
+        "label": "Required fields",
+        "hint": "Fields the JSON answer must have, one per line."
+      },
+      "mandatory": {
+        "label": "Mandatory",
+        "hint": "Applies at once to every published agent, also without being chosen."
+      },
+      "rules": {
+        "label": "Rules",
+        "hint": "The strictest matching rule of all policies wins."
+      },
+      "approvalTimeoutSeconds": {
+        "label": "Time to approve (seconds)",
+        "hint": "900 when empty. After that the call is refused."
+      },
+      "cardUrl": {
+        "label": "Agent Card address",
+        "hint": "Usually ends in /.well-known/agent-card.json."
+      },
+      "agentRef": {
+        "label": "Agent file",
+        "hint": "The file with the instructions."
+      },
+      "agentVersion": {
+        "label": "Required version of the agent file",
+        "hint": "Empty: any version."
+      },
+      "modelProfileRef": {
+        "label": "Model profile",
+        "hint": "The model this agent uses, with its fallbacks."
+      },
+      "requiredCapabilities": {
+        "label": "What the model must be able to do",
+        "hint": "Publishing is refused if the model profile does not have it."
+      },
+      "skills": {
+        "label": "Skills",
+        "hint": "Instructions the agent can load when it needs them."
+      },
+      "mcpServers": {
+        "label": "Tools of MCP servers",
+        "hint": "The agent only sees the tools you select."
+      },
+      "tools": {
+        "label": "Tools of the runtime",
+        "hint": "Built-in tools the agent may be offered."
+      },
+      "guardrails": {
+        "label": "Guardrails",
+        "hint": "In addition to those in the agent file."
+      },
+      "policies": {
+        "label": "Policies",
+        "hint": "Mandatory policies always apply as well."
+      },
+      "runTimeoutSeconds": {
+        "label": "Maximum duration (seconds)",
+        "hint": "600 when empty, 3000 at most."
+      },
+      "maxToolCalls": {
+        "label": "Maximum tool calls",
+        "hint": "In one run. 50 when empty."
+      },
+      "maxIterations": {
+        "label": "Maximum model calls",
+        "hint": "In one run. 20 when empty, which is also the maximum."
+      },
+      "a2aEnabled": {
+        "label": "Publish over A2A",
+        "hint": "Other agents can then find and call this agent. Takes effect with the next published version."
+      }
+    },
+    "options": {
+      "STORED": "Stored in the runtime",
+      "ENV": "Environment variable",
+      "FILE": "File",
+      "OPENAI": "OpenAI",
+      "ANTHROPIC": "Anthropic",
+      "AZURE_OPENAI": "Azure OpenAI",
+      "GEMINI": "Google Gemini",
+      "OLLAMA": "Ollama",
+      "OPENAI_COMPATIBLE": "OpenAI-compatible",
+      "TOOLS": "Use tools",
+      "STRUCTURED_OUTPUT": "Structured output",
+      "VISION": "See images",
+      "REASONING": "Reasoning",
+      "LONG_CONTEXT": "Long context",
+      "STREAMABLE_HTTP": "Streamable HTTP",
+      "SSE": "SSE",
+      "PII": "Personal data",
+      "SECRET_LEAKAGE": "Leaked credentials",
+      "DENY_PATTERNS": "Forbidden patterns",
+      "MAX_LENGTH": "Maximum length",
+      "JSON_OUTPUT": "Answer must be JSON",
+      "INPUT": "Question",
+      "OUTPUT": "Answer",
+      "TOOL_INPUT": "Input of tools",
+      "TOOL_OUTPUT": "Output of tools",
+      "ALLOW": "Allow",
+      "REQUIRE_APPROVAL": "Ask for approval",
+      "DENY": "Deny"
+    },
+    "rules": {
+      "rule": "Rule {{number}}",
+      "tools": "Tools",
+      "toolsHint": "Tool names from the Tools page, one per line. * stands for any text.",
+      "effect": "Effect",
+      "reason": "Reason",
+      "add": "Add rule",
+      "remove": "Remove rule {{number}}"
+    },
+    "check": {
+      "llm-providers": {
+        "title": "Connection and models",
+        "hint": "Asks the provider for its models. This costs nothing.",
+        "action": "Test and find models"
+      },
+      "mcp-servers": {
+        "title": "Connection and tools",
+        "hint": "Connects to the server and asks for its tools.",
+        "action": "Test and find tools"
+      },
+      "a2a-agents": {
+        "title": "Agent Card",
+        "hint": "Reads the Agent Card: what the agent is and what it can do.",
+        "action": "Read Agent Card"
+      },
+      "saveFirst": "Save your changes first; the saved settings are tested.",
+      "busy": "Connecting…",
+      "failed": "Failed: {{reason}}",
+      "ok": "Connected. Found:",
+      "nothing": "Nothing found"
+    },
+    "health": {
+      "unknown": "Not tested",
+      "ok": "Reachable",
+      "failed": "Not reachable"
+    },
+    "agent": {
+      "active": "Active: {{version}}",
+      "notPublished": "Not published",
+      "tabs": "Agent pages",
+      "unsaved": "You have unsaved settings. Save them on the tab where you changed them; this tab uses the saved ones.",
+      "newHint": "This creates an agent you can configure further, test and then publish.",
+      "descriptionHint": "What the agent is for. Other agents see it too.",
+      "definitionHint": "Several agents can share one agent file.",
+      "newDefinition": "New agent file",
+      "instructions": "Instructions and goals",
+      "instructionsHint": "The agent's role, its goals and how it must work. Markdown headings are allowed.",
+      "instructionsShared": "This is the text of agent file {{id}}. Other agents that use this file change too, once they are published again.",
+      "openFile": "Open the whole file",
+      "noProfiles": "There is no model profile yet.",
+      "tenantsHint": "Who may use this agent, one per line.",
+      "a2aAddress": "Once published, the Agent Card is at {{address}}",
+      "a2aOff": "A2A is turned off on this runtime, so no agent can be called over it."
+    },
+    "agentTabs": {
+      "general": "General",
+      "instructions": "Instructions and goals",
+      "model": "Model",
+      "skills": "Skills",
+      "mcp-servers": "MCP servers",
+      "tools": "Tools",
+      "guardrails": "Guardrails",
+      "policies": "Policies",
+      "execution": "Execution settings",
+      "a2a": "A2A publication",
+      "versions": "Versions",
+      "test": "Test",
+      "history": "Execution history"
+    },
+    "a2a": {
+      "published": "Published here",
+      "publishedHint": "Agents of this runtime that others can call over A2A.",
+      "none": "No agent is published over A2A"
+    },
+    "versions": {
+      "hint": "A version is a fixed copy of the saved settings. Runs that already started keep their own version.",
+      "note": "Note",
+      "publish": "Publish now",
+      "draft": "Create draft version",
+      "check": "Check configuration",
+      "ok": "Done. No errors found.",
+      "failed": "Not done because of the problems below. The active version has not changed.",
+      "loadFailed": "The versions could not be loaded.",
+      "empty": "No versions yet",
+      "emptyHint": "Publish the agent to make the first one.",
+      "version": "Version",
+      "status": "Status",
+      "created": "Created",
+      "by": "{{date}} by {{user}}",
+      "actions": "Actions",
+      "to": {
+        "VALIDATED": "Validate",
+        "PUBLISHED": "Publish",
+        "ACTIVE": "Activate",
+        "DEPRECATED": "Deactivate",
+        "ARCHIVED": "Archive"
+      },
+      "stopTitle": "Deactivate this agent?",
+      "stopMessage": "{{id}} no longer runs until you activate a version again.",
+      "stopping": "Deactivating…"
+    },
+    "versionStatus": {
+      "DRAFT": "Draft",
+      "VALIDATED": "Validated",
+      "PUBLISHED": "Published",
+      "ACTIVE": "Active",
+      "DEPRECATED": "Deprecated",
+      "ARCHIVED": "Archived"
+    },
+    "severity": {
+      "ERROR": "Error",
+      "WARNING": "Warning"
+    },
+    "test": {
+      "hint": "A real run: it calls the model and the tools. Publishing is not needed.",
+      "version": "Version",
+      "saved": "Saved settings",
+      "tenant": "Tenant",
+      "message": "Message",
+      "run": "Run"
+    },
+    "executions": {
+      "one": "Execution",
+      "filter": "Agent",
+      "empty": "No runs yet",
+      "listFailed": "The runs could not be loaded.",
+      "loadFailed": "The run could not be loaded.",
+      "waiting": "The run is busy. If a tool needs permission, it waits under",
+      "agent": "Agent",
+      "version": "Version",
+      "model": "Model",
+      "user": "Requested by",
+      "started": "Started",
+      "finished": "Finished",
+      "status": "Status",
+      "tokens": "Tokens",
+      "usage": "Usage",
+      "usageText": "Model calls: {{modelCalls}}. Tool calls: {{toolCalls}}. Tokens: {{input}} in, {{output}} out.",
+      "trace": "Trace ID",
+      "input": "Question",
+      "notKept": "Not kept, because a guardrail blocked it.",
+      "output": "Answer",
+      "events": "What happened",
+      "at": "Time",
+      "event": "Event",
+      "subject": "What",
+      "detail": "Detail"
+    },
+    "executionStatus": {
+      "RUNNING": "Running",
+      "COMPLETED": "Completed",
+      "FAILED": "Failed"
+    },
+    "eventTypes": {
+      "MODEL_CALL": "Model called",
+      "MODEL_FAILED": "Model failed",
+      "TOOL_CALL": "Tool called",
+      "TOOL_DENIED": "Tool refused",
+      "APPROVAL": "Approval"
+    },
+    "approvals": {
+      "loadFailed": "The approvals could not be loaded.",
+      "empty": "Nothing is waiting for approval",
+      "question": "{{agent}} wants to call {{tool}}",
+      "reason": "Reason",
+      "policy": "Policy",
+      "expires": "Expires",
+      "input": "With this input:",
+      "execution": "Show the run",
+      "comment": "Comment",
+      "approve": "Approve",
+      "reject": "Reject",
+      "approved": "{{tool}} approved.",
+      "rejected": "{{tool}} rejected.",
+      "asked": "Asked",
+      "tool": "Tool",
+      "decidedBy": "Decided by"
+    },
+    "approvalStatus": {
+      "PENDING": "Waiting",
+      "APPROVED": "Approved",
+      "REJECTED": "Rejected",
+      "EXPIRED": "Expired"
+    },
+    "audit": {
+      "loadFailed": "The audit log could not be loaded.",
+      "empty": "Nothing recorded yet",
+      "at": "Time",
+      "user": "User",
+      "action": "Action",
+      "subject": "On",
+      "detail": "Detail"
+    },
+    "tools": {
+      "loadFailed": "The tools could not be loaded.",
+      "unavailable": "The server could not be reached: {{reason}}",
+      "empty": "No tools yet",
+      "emptyHint": "Add an MCP server to get tools.",
+      "tool": "Tool",
+      "from": "From",
+      "description": "Description",
+      "usedBy": "Used by",
+      "runtime": "The runtime"
+    },
+    "settings": {
+      "loadFailed": "The settings could not be loaded.",
+      "on": "On",
+      "off": "Off",
+      "mode": "Mode",
+      "integrated": "Connected to an agent service",
+      "standalone": "Standalone",
+      "authentication": "Sign-in",
+      "database": "Database",
+      "databases": {
+        "POSTGRESQL": "PostgreSQL",
+        "FILE": "File on this runtime",
+        "MEMORY": "In memory; lost after a restart"
+      },
+      "aiProvider": "Default AI provider",
+      "modelRoles": "Model roles",
+      "guardrails": "Built-in guardrails",
+      "a2a": "A2A",
+      "a2aBaseUrl": "A2A address",
+      "secretStorage": "Storing secrets",
+      "secretEnvNames": "Allowed environment variables",
+      "secretDirectory": "Secrets folder"
+    }
+  }
+}

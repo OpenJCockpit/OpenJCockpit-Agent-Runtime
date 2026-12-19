@@ -36,6 +36,21 @@ public class GuardrailPolicyEnforcer {
         this.mandatory = Set.copyOf(mandatory);
     }
 
+    public boolean enforces(String guardrailId) {
+        return executors.containsKey(guardrailId);
+    }
+
+    public Set<String> ids() {
+        return executors.keySet();
+    }
+
+    /** With more guardrails, which cannot replace the ones already there. */
+    public GuardrailPolicyEnforcer with(List<? extends GuardrailExecutor> more) {
+        var all = new ArrayList<>(executors.values());
+        all.addAll(more);
+        return new GuardrailPolicyEnforcer(all, mandatory);
+    }
+
     public GuardrailBinding enforce(String agentId, List<String> requested) {
         return enforce(agentId, null, requested);
     }

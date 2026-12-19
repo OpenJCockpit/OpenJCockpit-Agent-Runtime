@@ -170,7 +170,7 @@ class AgentRunServiceTest {
         var seen = new ArrayList<RunContext>();
         when(agent.respond(any())).thenAnswer(inv -> {
             seen.add(inv.<ConfiguredDefinitionAgent.Request>getArgument(0).run());
-            return null;
+            return new ConfiguredDefinitionAgent.Response("helper", "1.0.0", "h", "t", "done");
         });
 
         new AgentRunService(resolver(), agent).run("tenant-a", "helper", "alice", null, "hi");

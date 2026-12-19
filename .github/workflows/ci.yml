@@ -42,6 +42,35 @@ jobs:
             **/target/surefire-reports/**
             **/target/site/jacoco/**
 
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: runtime/frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          path: runtime
+
+      # The shared UI, API and contract libraries; the frontend links them from a checkout next to this repository.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          repository: OpenJCockpit/OpenJCockpit-frontend
+          path: OpenJCockpit-frontend
+
+      # The libraries and the lint configuration find their dependencies from their own checkout.
+      - name: Install the shared libraries
+        run: npm ci --prefix ../../OpenJCockpit-frontend
+
+      - name: Install
+        run: npm ci
+
+      - name: Types, lint, tests with coverage gate, format, translations
+        run: npm run check
+
+      - name: Build and check the federation bundle
+        run: npm run build
+
   scripts:
     runs-on: ubuntu-latest
     steps:
@@ -51,7 +80,7 @@ jobs:
         run: docker run --rm -v "$PWD:/w:ro" -w /w koalaman/shellcheck:v0.10.0 -S warning docker/*.sh
 
   image:
-    needs: verify
+    needs: [verify, frontend]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
@@ -66,13 +95,13 @@ jobs:
 
   gate:
     name: ci-summary
-    needs: [verify, scripts, image]
+    needs: [verify, frontend, scripts, image]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Check CI leg results
         env:
-          RESULTS: "verify=${{ needs.verify.result }} scripts=${{ needs.scripts.result }} image=${{ needs.image.result }}"
+          RESULTS: "verify=${{ needs.verify.result }} frontend=${{ needs.frontend.result }} scripts=${{ needs.scripts.result }} image=${{ needs.image.result }}"
         run: |
           set -euo pipefail
           echo "$RESULTS"

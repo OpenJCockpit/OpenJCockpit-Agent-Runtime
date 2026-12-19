@@ -1,6 +1,7 @@
 package nl.metafactory.agentruntime.a2a;
 
 import nl.metafactory.agentruntime.definition.config.AgentDefinitionProperties;
+import nl.metafactory.agentruntime.definition.resolver.PublishedAgentLookup;
 import nl.metafactory.agentruntime.definition.runtime.AgentRunService;
 import nl.metafactory.agentruntime.definition.runtime.ConfiguredDefinitionAgent;
 import nl.metafactory.agentruntime.gitworkspace.GitWorkspaceBinding;
@@ -44,7 +45,7 @@ class A2AInboundGitWorkspaceTest {
         when(scopes.find("run-down")).thenThrow(new AgentServiceClient.ManagementUnavailableException("down", null));
         var properties = new AgentDefinitionProperties();
         adapter = new A2AInboundAdapter(runs, properties, scopes, new GitWorkspaceProperties(),
-                mock(A2ATaskStore.class));
+                mock(A2ATaskStore.class), PublishedAgentLookup.NONE);
     }
 
     private static Jwt token(String azp) {

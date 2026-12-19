@@ -35,6 +35,9 @@ openjcockpit:
     enabled: false
     # mirrors the main application.yml, which this file shadows
     local-root: ${AGENT_DEFINITIONS_LOCAL_ROOT:/agent-definitions}
+  # mirrors the main application.yml, which this file shadows
+  management-ui:
+    location: ${MANAGEMENT_UI_LOCATION:file:/app/management-ui/}
 embabel:
   agent-platform:
     scanning:

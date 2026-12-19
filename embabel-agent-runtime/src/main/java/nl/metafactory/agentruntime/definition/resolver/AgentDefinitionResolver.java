@@ -33,6 +33,7 @@ public class AgentDefinitionResolver {
     private final ModelAliasCatalog models;
     private final Clock clock;
     private final LastKnownGoodStore lastKnownGood;
+    private final PublishedAgentLookup published;
 
     public AgentDefinitionResolver(AgentTenantBindings bindings, DefinitionSourceSelector selector,
                                    SkillResolver skillResolver, ToolAccessPolicy toolAccessPolicy,
@@ -44,6 +45,15 @@ public class AgentDefinitionResolver {
                                    SkillResolver skillResolver, ToolAccessPolicy toolAccessPolicy,
                                    GuardrailPolicyEnforcer guardrails, ModelAliasCatalog models, Clock clock,
                                    LastKnownGoodStore lastKnownGood) {
+        this(bindings, selector, skillResolver, toolAccessPolicy, guardrails, models, clock, lastKnownGood,
+                PublishedAgentLookup.NONE);
+    }
+
+    public AgentDefinitionResolver(AgentTenantBindings bindings, DefinitionSourceSelector selector,
+                                   SkillResolver skillResolver, ToolAccessPolicy toolAccessPolicy,
+                                   GuardrailPolicyEnforcer guardrails, ModelAliasCatalog models, Clock clock,
+                                   LastKnownGoodStore lastKnownGood, PublishedAgentLookup published) {
+        this.published = published;
         this.lastKnownGood = lastKnownGood;
         this.bindings = bindings;
         this.selector = selector;
@@ -56,7 +66,7 @@ public class AgentDefinitionResolver {
 
     public PreparedAgent resolve(String tenantId, String agentId) {
         try {
-            var prepared = doResolve(tenantId, agentId);
+            var prepared = published.find(tenantId, agentId).orElseGet(() -> doResolve(tenantId, agentId));
             var d = prepared.definition();
             log.info("agent.definition.resolved tenant={} agentId={} version={} source={} hash={} attempts={}",
                     tenantId, agentId, d.version(), d.source(), d.contentHash().substring(0, 12), d.attempts().size());

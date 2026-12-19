@@ -6,8 +6,11 @@ import com.embabel.agent.api.annotation.Agent;
 import com.embabel.agent.api.common.Ai;
 import com.embabel.agent.api.tool.Tool;
 import com.embabel.agent.api.validation.guardrails.GuardRail;
+import nl.metafactory.agentruntime.controlplane.history.RunRecorder;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.ObjectProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.HashSet;
@@ -26,8 +29,19 @@ public class ConfiguredDefinitionAgent {
 
     private final Ai ai;
     private final ToolCallAuthorizer toolCallAuthorizer;
+    private final RunRecorder recorder;
+
+    @Autowired
+    public ConfiguredDefinitionAgent(Ai ai, ToolCallAuthorizer toolCallAuthorizer, ObjectProvider<RunRecorder> recorder) {
+        this(ai, toolCallAuthorizer, recorder.getIfAvailable(() -> RunRecorder.NONE));
+    }
 
     public ConfiguredDefinitionAgent(Ai ai, ToolCallAuthorizer toolCallAuthorizer) {
+        this(ai, toolCallAuthorizer, RunRecorder.NONE);
+    }
+
+    public ConfiguredDefinitionAgent(Ai ai, ToolCallAuthorizer toolCallAuthorizer, RunRecorder recorder) {
+        this.recorder = recorder;
         this.ai = ai;
         this.toolCallAuthorizer = toolCallAuthorizer;
     }
@@ -41,15 +55,19 @@ public class ConfiguredDefinitionAgent {
                 || !run.tenantId().equals(definition.tenantId())) {
             throw new IllegalStateException("run context does not match the resolved snapshot");
         }
+        var managed = request.agent().managed() == null ? null
+                : request.agent().managed().start(run, recorder, toolCallAuthorizer);
+        var gate = managed == null ? toolCallAuthorizer : managed.gate();
         var allowed = new HashSet<>(definition.toolIds());
         var tools = request.agent().tools().stream()
-                .<Tool>map(t -> new SnapshotBoundTool(t, allowed, toolCallAuthorizer, run))
+                .<Tool>map(t -> new SnapshotBoundTool(t, allowed, gate, run, recorder))
                 .toList();
 
         log.info("agent.run.started {} source={} skills={} tools={} guardrails={}", run.logFields(),
                 definition.source(), definition.skillIds(), definition.toolIds(), definition.guardrailIds());
         try (var skills = MaterializedSkills.of(definition.agentId(), request.agent().skills())) {
-            var text = ai.withLlmByRole(definition.modelAlias())
+            var model = managed == null ? ai.withLlmByRole(definition.modelAlias()) : ai.withLlm(managed.llm());
+            var text = model
                     .withPromptContributor(new AgentPromptContributor(definition))
                     .withReferences(skills.references())
                     .withTools(tools)
