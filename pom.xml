@@ -25,7 +25,7 @@
 
     <properties>
         <java.version>25</java.version>
-        <spring-ai.version>2.1.0</spring-ai.version>
+        <spring-ai.version>2.1.1</spring-ai.version>
         <embabel-agent.version>1.5.5</embabel-agent.version>
         <a2a-sdk.version>0.3.4</a2a-sdk.version>
         <mcp-sdk.version>2.2.1</mcp-sdk.version>
