@@ -1,0 +1,638 @@
+{
+  "agentRuntime": {
+    "title": "Runtimebeheer",
+    "runtime": "Agentruntime",
+    "allRuntimes": "Alle runtimes",
+    "back": "Terug",
+    "tabs": "Runtimepagina's",
+    "loading": "Laden…",
+    "retry": "Opnieuw proberen",
+    "dismiss": "Sluiten",
+    "readOnly": {
+      "role": "Je kunt deze bestanden bekijken. Wijzigen kan alleen met de beheerdersrol.",
+      "mount": "De bestanden van deze runtime zijn alleen-lezen. Koppel de map met definities schrijfbaar om ze hier te wijzigen."
+    },
+    "unavailable": {
+      "title": "Deze runtime is niet bereikbaar",
+      "hint": "Controleer of de runtime draait en probeer het opnieuw."
+    },
+    "kinds": {
+      "agents": {
+        "title": "Agents",
+        "add": "Agentbestand toevoegen",
+        "hint": "Agentbestanden: wie een agent is en hoe die werkt. Een agentbinding voegt het model, de tools en de regels toe."
+      },
+      "skills": {
+        "title": "Skills",
+        "add": "Skill toevoegen",
+        "hint": "Instructies die een agent laadt wanneer dat nodig is. Elke skill is een map met een SKILL.md."
+      },
+      "mcp-servers": {
+        "title": "MCP-servers",
+        "add": "MCP-server toevoegen",
+        "hint": "Externe MCP-servers waarvan agents de tools kunnen gebruiken."
+      },
+      "guardrails": {
+        "title": "Guardrails",
+        "add": "Guardrail toevoegen",
+        "hint": "Controles op de tekst die een agent en de tools in- en uitgaat. Een mislukte controle stopt de run."
+      },
+      "policies": {
+        "title": "Beleid",
+        "add": "Beleid toevoegen",
+        "hint": "Welke tools agents mogen aanroepen en wanneer iemand moet goedkeuren. Een tool die geen enkel beleid toestaat, wordt geweigerd."
+      },
+      "agent-bindings": {
+        "title": "Agentbindings",
+        "add": "Nieuwe agent",
+        "hint": "Een agent die gepubliceerd kan worden: de instructies samen met een model, skills, tools, guardrails en beleid."
+      },
+      "a2a-agents": {
+        "title": "A2A-register",
+        "add": "Externe agent toevoegen",
+        "hint": "Agents elders, bekend via het adres van hun Agent Card."
+      },
+      "llm-providers": {
+        "title": "LLM-providers",
+        "add": "Provider toevoegen",
+        "hint": "Waar modellen draaien. Gebruik zoveel providers en gateways tegelijk als nodig."
+      },
+      "model-profiles": {
+        "title": "Modelprofielen",
+        "add": "Modelprofiel toevoegen",
+        "hint": "Een model met instellingen en uitwijkmodellen, te kiezen bij het configureren van een agent."
+      },
+      "tools": {
+        "title": "Tools",
+        "hint": "Elke tool die een agent kan krijgen. Een beleid bepaalt of de agent de tool echt mag aanroepen."
+      },
+      "approvals": {
+        "title": "Goedkeuringen",
+        "hint": "Tool-aanroepen die op een beslissing wachten. De run gaat verder zodra u beslist."
+      },
+      "audit": {
+        "title": "Auditlog",
+        "hint": "De laatste 200 wijzigingen en beslissingen."
+      },
+      "executions": {
+        "title": "Runs",
+        "hint": "De laatste 200 runs."
+      },
+      "secrets": {
+        "title": "Geheimen",
+        "add": "Geheim toevoegen",
+        "hint": "Inloggegevens voor providers en servers. Een waarde kan worden ingesteld of vervangen, maar wordt nooit getoond."
+      },
+      "settings": {
+        "title": "Runtime-instellingen",
+        "hint": "Hoe deze runtime is gestart. Dit komt uit de omgevingsvariabelen; wijzigen vereist een herstart."
+      }
+    },
+    "list": {
+      "loadFailed": "De bestanden konden niet worden geladen.",
+      "empty": "Nog geen bestanden",
+      "emptyHint": "Bestanden verschijnen hier zodra ze in de map {{kind}} van de runtime staan.",
+      "invalid": "Ongeldig"
+    },
+    "editor": {
+      "backToList": "Terug naar de lijst",
+      "content": "Markdown",
+      "contentHint": "Het volledige bestand, inclusief de instellingen tussen de regels met ---.",
+      "id": "Naam",
+      "idHint": "Er wordt een nieuw bestand met deze naam aangemaakt. Gebruik kleine letters, woorden verbonden met koppeltekens, zonder extensie. Later niet meer te wijzigen.",
+      "idInvalid": "Gebruik kleine letters en cijfers, met één koppelteken tussen woorden (maximaal 64 tekens).",
+      "create": "Bestand maken",
+      "created": "{{id}} is gemaakt.",
+      "save": "Opslaan",
+      "saved": "{{id}} is opgeslagen.",
+      "undo": "Wijzigingen ongedaan maken",
+      "delete": "Verwijderen",
+      "deleting": "Verwijderen…",
+      "deleted": "{{id}} is verwijderd.",
+      "cancel": "Annuleren",
+      "deleteTitle": "Dit bestand verwijderen?",
+      "deleteMessage": "{{id}} wordt van de schijf van de runtime verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "deleteFiles": "Ook verwijderd: {{files}}",
+      "loadFailed": "Het bestand kon niet worden geladen.",
+      "otherFiles": "Andere bestanden in deze skill, hier niet te bewerken: {{files}}",
+      "changedElsewhere": "Iemand anders heeft dit bestand gewijzigd of vervangen terwijl je het bewerkte. Kopieer de tekst die je wilt bewaren en laad dan de huidige versie.",
+      "discard": "Huidige versie laden"
+    },
+    "errors": {
+      "DEFINITION_INVALID": "Het bestand is niet geldig: {{reason}}",
+      "DEFINITION_CHANGED": "Niet opgeslagen: het bestand is gewijzigd sinds je het opende.",
+      "DEFINITION_EXISTS": "Er bestaat al een bestand met deze naam.",
+      "DEFINITIONS_READ_ONLY": "Niet opgeslagen: de bestanden van deze runtime zijn alleen-lezen.",
+      "RESOURCE_INVALID": "Niet geldig: {{reason}}",
+      "RESOURCE_IN_USE": "Niet verwijderd, omdat het wordt gebruikt door: {{reason}}",
+      "AGENT_NOT_RUNNABLE": "Deze agent kan niet draaien: {{reason}}",
+      "RESOURCE_EXISTS": "Deze naam is al in gebruik.",
+      "SECRET_STORE_UNAVAILABLE": "Deze runtime kan geen geheimen opslaan: er is geen versleutelingssleutel (OPENJCOCKPIT_SECRETS_KEY).",
+      "TOO_MANY_TEST_RUNS": "Te veel testruns tegelijk. Probeer het opnieuw als er een klaar is."
+    },
+    "adminOnly": "Alleen beheerders kunnen dit zien.",
+    "groups": {
+      "agents": "Agents",
+      "models": "Modellen",
+      "tools": "Tools",
+      "governance": "Governance",
+      "operations": "Beheer"
+    },
+    "dashboard": {
+      "tab": "Dashboard",
+      "lastDay": "Laatste 24 uur",
+      "completed": "Voltooide runs",
+      "failed": "Mislukte runs",
+      "running": "Nu bezig",
+      "approvals": "Wacht op goedkeuring",
+      "agents": "Actieve agents",
+      "activeAgents": "Gepubliceerde agents",
+      "noAgents": "Er is nog geen agent gepubliceerd",
+      "noAgentsHint": "Configureer een agent en publiceer die op het tabblad Versies.",
+      "noProviders": "Nog geen LLM-provider",
+      "resources": "Op deze runtime",
+      "loadFailed": "Het dashboard kon niet worden geladen."
+    },
+    "form": {
+      "choose": "Kies…",
+      "noChoices": "Er is nog niets om uit te kiezen.",
+      "missing": "Niet meer beschikbaar",
+      "invalid": "Ongeldig",
+      "disabled": "Uitgeschakeld",
+      "builtIn": "Ingebouwd"
+    },
+    "common": {
+      "displayName": "Weergavenaam",
+      "description": "Omschrijving",
+      "version": "Versie",
+      "tenants": "Tenants",
+      "tenantsHint": "Wie het mag gebruiken, één per regel. Leeg betekent elke tenant, maar een agent heeft er minstens één nodig.",
+      "labels": "Labels",
+      "labelsHint": "Eén per regel, als naam: waarde.",
+      "enabled": "Ingeschakeld",
+      "enabledHint": "Uitschakelen stopt nieuwe runs die dit nodig hebben."
+    },
+    "resource": {
+      "settings": "Instellingen",
+      "general": "Algemeen",
+      "notes": "Notities",
+      "notesHint": "Alleen voor mensen; de runtime gebruikt dit niet.",
+      "create": "Aanmaken",
+      "empty": "Hier staat nog niets",
+      "loadFailed": "Het kon niet worden geladen.",
+      "listFailed": "De lijst kon niet worden geladen.",
+      "deleteTitle": "Dit verwijderen?",
+      "deleteMessage": "{{id}} wordt van deze runtime verwijderd. Dit kan niet ongedaan worden gemaakt.",
+      "usedBy": "In gebruik door het volgende, dus kan het niet worden verwijderd:",
+      "activeAgent": "Gepubliceerde agent {{id}}"
+    },
+    "secret": {
+      "value": "Waarde",
+      "hint": "Wordt versleuteld opgeslagen en nooit meer getoond.",
+      "keep": "Er is een waarde opgeslagen. Laat dit leeg om die te houden."
+    },
+    "fields": {
+      "source": {
+        "label": "Waar de waarde staat",
+        "hint": "Opgeslagen waarden vereisen een versleutelingssleutel op de runtime."
+      },
+      "envName": {
+        "label": "Omgevingsvariabele",
+        "hint": "De runtime leest alleen de namen die bij Runtime-instellingen staan."
+      },
+      "fileName": {
+        "label": "Bestandsnaam",
+        "hint": "Een bestand in de map met geheimen van de runtime."
+      },
+      "providerType": {
+        "label": "Type",
+        "hint": "Kies OpenAI-compatibel voor LiteLLM, OpenRouter, Bifrost, Portkey, vLLM, LM Studio en andere."
+      },
+      "baseUrl": {
+        "label": "Basis-URL",
+        "hint": "Laat leeg voor het eigen adres van de provider. Verplicht voor Azure OpenAI en OpenAI-compatibel; neem /v1 op als de server dat vereist."
+      },
+      "credentialRef": {
+        "label": "Geheim",
+        "hint": "Het geheim met de API-sleutel of het token."
+      },
+      "apiVersion": {
+        "label": "API-versie",
+        "hint": "Bijvoorbeeld 2024-10-21."
+      },
+      "headers": {
+        "label": "Extra headers",
+        "hint": "Eén per regel, als Naam: waarde. Geen inloggegevens; gebruik daarvoor een geheim."
+      },
+      "connectTimeoutSeconds": {
+        "label": "Verbindingstime-out (seconden)",
+        "hint": "45 als dit leeg is."
+      },
+      "requestTimeoutSeconds": {
+        "label": "Aanvraagtime-out (seconden)",
+        "hint": "600 als dit leeg is."
+      },
+      "maxRetries": {
+        "label": "Herhaalpogingen",
+        "hint": "Van één modelaanroep, 0 tot 10. Geen als dit leeg is."
+      },
+      "proxyUrl": {
+        "label": "HTTP-proxy",
+        "hint": "Bijvoorbeeld http://proxy:3128."
+      },
+      "providerRef": {
+        "label": "Provider",
+        "hint": "Kies een provider en een model, of hieronder een modelrol."
+      },
+      "model": {
+        "label": "Model",
+        "hint": "De naam die de provider gebruikt. Na het testen van de provider worden hier de modellen voorgesteld."
+      },
+      "role": {
+        "label": "Modelrol van de runtime",
+        "hint": "Een model uit de eigen configuratie van de runtime, bijvoorbeeld via LiteLLM."
+      },
+      "temperature": {
+        "label": "Temperatuur",
+        "hint": "0 tot 2. Anthropic accepteert dit niet."
+      },
+      "topP": {
+        "label": "Top P",
+        "hint": "Boven 0, hoogstens 1. Anthropic accepteert dit niet."
+      },
+      "maxTokens": {
+        "label": "Maximaal aantal uitvoertokens",
+        "hint": "Per modelaanroep."
+      },
+      "capabilities": {
+        "label": "Wat het model kan",
+        "hint": "Wordt gebruikt om te controleren of het model bij een agent past."
+      },
+      "fallbacks": {
+        "label": "Uitwijkmodellen",
+        "hint": "Worden geprobeerd in de volgorde waarin u ze selecteert als een aanroep van dit model mislukt."
+      },
+      "transport": {
+        "label": "Transport",
+        "hint": "Gebruik SSE alleen voor oudere servers."
+      },
+      "url": {
+        "label": "URL",
+        "hint": "Zoals bereikbaar vanaf de runtime."
+      },
+      "credentialHeader": {
+        "label": "Header voor het geheim",
+        "hint": "Leeg: verzonden als Authorization: Bearer."
+      },
+      "timeoutSeconds": {
+        "label": "Time-out (seconden)",
+        "hint": "30 als dit leeg is."
+      },
+      "guardrailType": {
+        "label": "Controle",
+        "hint": "Wat een run stopt."
+      },
+      "stages": {
+        "label": "Toegepast op",
+        "hint": "Een JSON-controle werkt alleen op het antwoord."
+      },
+      "patterns": {
+        "label": "Verboden patronen",
+        "hint": "Reguliere expressies (RE2), één per regel."
+      },
+      "maxLength": {
+        "label": "Maximale lengte",
+        "hint": "In tekens."
+      },
+      "requiredFields": {
+        "label": "Verplichte velden",
+        "hint": "Velden die het JSON-antwoord moet hebben, één per regel."
+      },
+      "mandatory": {
+        "label": "Verplicht",
+        "hint": "Geldt direct voor elke gepubliceerde agent, ook zonder gekozen te zijn."
+      },
+      "rules": {
+        "label": "Regels",
+        "hint": "De strengste regel die past wint, over alle beleidsregels heen."
+      },
+      "approvalTimeoutSeconds": {
+        "label": "Tijd om goed te keuren (seconden)",
+        "hint": "900 als dit leeg is. Daarna wordt de aanroep geweigerd."
+      },
+      "cardUrl": {
+        "label": "Adres van de Agent Card",
+        "hint": "Eindigt meestal op /.well-known/agent-card.json."
+      },
+      "agentRef": {
+        "label": "Agentbestand",
+        "hint": "Het bestand met de instructies."
+      },
+      "agentVersion": {
+        "label": "Vereiste versie van het agentbestand",
+        "hint": "Leeg: elke versie."
+      },
+      "modelProfileRef": {
+        "label": "Modelprofiel",
+        "hint": "Het model dat deze agent gebruikt, met de uitwijkmodellen."
+      },
+      "requiredCapabilities": {
+        "label": "Wat het model moet kunnen",
+        "hint": "Publiceren wordt geweigerd als het modelprofiel dit niet heeft."
+      },
+      "skills": {
+        "label": "Skills",
+        "hint": "Instructies die de agent kan laden als die nodig zijn."
+      },
+      "mcpServers": {
+        "label": "Tools van MCP-servers",
+        "hint": "De agent ziet alleen de tools die u selecteert."
+      },
+      "tools": {
+        "label": "Tools van de runtime",
+        "hint": "Ingebouwde tools die de agent aangeboden krijgt."
+      },
+      "guardrails": {
+        "label": "Guardrails",
+        "hint": "Naast die in het agentbestand."
+      },
+      "policies": {
+        "label": "Beleid",
+        "hint": "Verplicht beleid geldt altijd ook."
+      },
+      "runTimeoutSeconds": {
+        "label": "Maximale duur (seconden)",
+        "hint": "600 als dit leeg is, hoogstens 3000."
+      },
+      "maxToolCalls": {
+        "label": "Maximaal aantal tool-aanroepen",
+        "hint": "In één run. 50 als dit leeg is."
+      },
+      "maxIterations": {
+        "label": "Maximaal aantal modelaanroepen",
+        "hint": "In één run. 20 als dit leeg is, wat ook het maximum is."
+      },
+      "a2aEnabled": {
+        "label": "Publiceren via A2A",
+        "hint": "Andere agents kunnen deze agent dan vinden en aanroepen. Geldt vanaf de volgende gepubliceerde versie."
+      }
+    },
+    "options": {
+      "STORED": "Opgeslagen in de runtime",
+      "ENV": "Omgevingsvariabele",
+      "FILE": "Bestand",
+      "OPENAI": "OpenAI",
+      "ANTHROPIC": "Anthropic",
+      "AZURE_OPENAI": "Azure OpenAI",
+      "GEMINI": "Google Gemini",
+      "OLLAMA": "Ollama",
+      "OPENAI_COMPATIBLE": "OpenAI-compatibel",
+      "TOOLS": "Tools gebruiken",
+      "STRUCTURED_OUTPUT": "Gestructureerde uitvoer",
+      "VISION": "Afbeeldingen zien",
+      "REASONING": "Redeneren",
+      "LONG_CONTEXT": "Lange context",
+      "STREAMABLE_HTTP": "Streamable HTTP",
+      "SSE": "SSE",
+      "PII": "Persoonsgegevens",
+      "SECRET_LEAKAGE": "Gelekte inloggegevens",
+      "DENY_PATTERNS": "Verboden patronen",
+      "MAX_LENGTH": "Maximale lengte",
+      "JSON_OUTPUT": "Antwoord moet JSON zijn",
+      "INPUT": "Vraag",
+      "OUTPUT": "Antwoord",
+      "TOOL_INPUT": "Invoer van tools",
+      "TOOL_OUTPUT": "Uitvoer van tools",
+      "ALLOW": "Toestaan",
+      "REQUIRE_APPROVAL": "Goedkeuring vragen",
+      "DENY": "Weigeren"
+    },
+    "rules": {
+      "rule": "Regel {{number}}",
+      "tools": "Tools",
+      "toolsHint": "Toolnamen van de pagina Tools, één per regel. * staat voor willekeurige tekst.",
+      "effect": "Effect",
+      "reason": "Reden",
+      "add": "Regel toevoegen",
+      "remove": "Regel {{number}} verwijderen"
+    },
+    "check": {
+      "llm-providers": {
+        "title": "Verbinding en modellen",
+        "hint": "Vraagt de modellen op bij de provider. Dit kost niets.",
+        "action": "Testen en modellen zoeken"
+      },
+      "mcp-servers": {
+        "title": "Verbinding en tools",
+        "hint": "Maakt verbinding met de server en vraagt de tools op.",
+        "action": "Testen en tools zoeken"
+      },
+      "a2a-agents": {
+        "title": "Agent Card",
+        "hint": "Leest de Agent Card: wat de agent is en wat die kan.",
+        "action": "Agent Card lezen"
+      },
+      "saveFirst": "Sla eerst uw wijzigingen op; de opgeslagen instellingen worden getest.",
+      "busy": "Verbinden…",
+      "failed": "Mislukt: {{reason}}",
+      "ok": "Verbonden. Gevonden:",
+      "nothing": "Niets gevonden"
+    },
+    "health": {
+      "unknown": "Niet getest",
+      "ok": "Bereikbaar",
+      "failed": "Niet bereikbaar"
+    },
+    "agent": {
+      "active": "Actief: {{version}}",
+      "notPublished": "Niet gepubliceerd",
+      "tabs": "Agentpagina's",
+      "unsaved": "U hebt niet-opgeslagen instellingen. Sla die op op het tabblad waar u ze wijzigde; dit tabblad gebruikt de opgeslagen instellingen.",
+      "newHint": "Hiermee maakt u een agent die u verder kunt configureren, testen en daarna publiceren.",
+      "descriptionHint": "Waar de agent voor is. Andere agents zien dit ook.",
+      "definitionHint": "Meerdere agents kunnen één agentbestand delen.",
+      "newDefinition": "Nieuw agentbestand",
+      "instructions": "Instructies en doelen",
+      "instructionsHint": "De rol van de agent, de doelen en hoe die moet werken. Markdown-koppen zijn toegestaan.",
+      "instructionsShared": "Dit is de tekst van agentbestand {{id}}. Andere agents die dit bestand gebruiken veranderen mee zodra ze opnieuw worden gepubliceerd.",
+      "openFile": "Het hele bestand openen",
+      "noProfiles": "Er is nog geen modelprofiel.",
+      "tenantsHint": "Wie deze agent mag gebruiken, één per regel.",
+      "a2aAddress": "Na publicatie staat de Agent Card op {{address}}",
+      "a2aOff": "A2A staat uit op deze runtime, dus geen enkele agent is daarmee aan te roepen."
+    },
+    "agentTabs": {
+      "general": "Algemeen",
+      "instructions": "Instructies en doelen",
+      "model": "Model",
+      "skills": "Skills",
+      "mcp-servers": "MCP-servers",
+      "tools": "Tools",
+      "guardrails": "Guardrails",
+      "policies": "Beleid",
+      "execution": "Uitvoering",
+      "a2a": "A2A-publicatie",
+      "versions": "Versies",
+      "test": "Testen",
+      "history": "Rungeschiedenis"
+    },
+    "a2a": {
+      "published": "Hier gepubliceerd",
+      "publishedHint": "Agents van deze runtime die anderen via A2A kunnen aanroepen.",
+      "none": "Er is geen agent via A2A gepubliceerd"
+    },
+    "versions": {
+      "hint": "Een versie is een vaste kopie van de opgeslagen instellingen. Runs die al gestart zijn houden hun eigen versie.",
+      "note": "Notitie",
+      "publish": "Nu publiceren",
+      "draft": "Conceptversie maken",
+      "check": "Configuratie controleren",
+      "ok": "Klaar. Geen fouten gevonden.",
+      "failed": "Niet gedaan vanwege de problemen hieronder. De actieve versie is niet gewijzigd.",
+      "loadFailed": "De versies konden niet worden geladen.",
+      "empty": "Nog geen versies",
+      "emptyHint": "Publiceer de agent om de eerste te maken.",
+      "version": "Versie",
+      "status": "Status",
+      "created": "Gemaakt",
+      "by": "{{date}} door {{user}}",
+      "actions": "Acties",
+      "to": {
+        "VALIDATED": "Valideren",
+        "PUBLISHED": "Publiceren",
+        "ACTIVE": "Activeren",
+        "DEPRECATED": "Deactiveren",
+        "ARCHIVED": "Archiveren"
+      },
+      "stopTitle": "Deze agent deactiveren?",
+      "stopMessage": "{{id}} draait niet meer totdat u weer een versie activeert.",
+      "stopping": "Deactiveren…"
+    },
+    "versionStatus": {
+      "DRAFT": "Concept",
+      "VALIDATED": "Gevalideerd",
+      "PUBLISHED": "Gepubliceerd",
+      "ACTIVE": "Actief",
+      "DEPRECATED": "Verouderd",
+      "ARCHIVED": "Gearchiveerd"
+    },
+    "severity": {
+      "ERROR": "Fout",
+      "WARNING": "Waarschuwing"
+    },
+    "test": {
+      "hint": "Een echte run: die roept het model en de tools aan. Publiceren is niet nodig.",
+      "version": "Versie",
+      "saved": "Opgeslagen instellingen",
+      "tenant": "Tenant",
+      "message": "Bericht",
+      "run": "Uitvoeren"
+    },
+    "executions": {
+      "one": "Run",
+      "filter": "Agent",
+      "empty": "Nog geen runs",
+      "listFailed": "De runs konden niet worden geladen.",
+      "loadFailed": "De run kon niet worden geladen.",
+      "waiting": "De run is bezig. Als een tool toestemming nodig heeft, wacht die onder",
+      "agent": "Agent",
+      "version": "Versie",
+      "model": "Model",
+      "user": "Gevraagd door",
+      "started": "Gestart",
+      "finished": "Klaar",
+      "status": "Status",
+      "tokens": "Tokens",
+      "usage": "Verbruik",
+      "usageText": "Modelaanroepen: {{modelCalls}}. Tool-aanroepen: {{toolCalls}}. Tokens: {{input}} in, {{output}} uit.",
+      "trace": "Trace-ID",
+      "input": "Vraag",
+      "notKept": "Niet bewaard, omdat een guardrail het blokkeerde.",
+      "output": "Antwoord",
+      "events": "Wat er gebeurde",
+      "at": "Tijd",
+      "event": "Gebeurtenis",
+      "subject": "Wat",
+      "detail": "Detail"
+    },
+    "executionStatus": {
+      "RUNNING": "Bezig",
+      "COMPLETED": "Voltooid",
+      "FAILED": "Mislukt"
+    },
+    "eventTypes": {
+      "MODEL_CALL": "Model aangeroepen",
+      "MODEL_FAILED": "Model mislukt",
+      "TOOL_CALL": "Tool aangeroepen",
+      "TOOL_DENIED": "Tool geweigerd",
+      "APPROVAL": "Goedkeuring"
+    },
+    "approvals": {
+      "loadFailed": "De goedkeuringen konden niet worden geladen.",
+      "empty": "Er wacht niets op goedkeuring",
+      "question": "{{agent}} wil {{tool}} aanroepen",
+      "reason": "Reden",
+      "policy": "Beleid",
+      "expires": "Verloopt",
+      "input": "Met deze invoer:",
+      "execution": "De run tonen",
+      "comment": "Opmerking",
+      "approve": "Goedkeuren",
+      "reject": "Afwijzen",
+      "approved": "{{tool}} goedgekeurd.",
+      "rejected": "{{tool}} afgewezen.",
+      "asked": "Gevraagd",
+      "tool": "Tool",
+      "decidedBy": "Beslist door"
+    },
+    "approvalStatus": {
+      "PENDING": "Wacht",
+      "APPROVED": "Goedgekeurd",
+      "REJECTED": "Afgewezen",
+      "EXPIRED": "Verlopen"
+    },
+    "audit": {
+      "loadFailed": "Het auditlog kon niet worden geladen.",
+      "empty": "Nog niets vastgelegd",
+      "at": "Tijd",
+      "user": "Gebruiker",
+      "action": "Actie",
+      "subject": "Op",
+      "detail": "Detail"
+    },
+    "tools": {
+      "loadFailed": "De tools konden niet worden geladen.",
+      "unavailable": "De server is niet bereikbaar: {{reason}}",
+      "empty": "Nog geen tools",
+      "emptyHint": "Voeg een MCP-server toe om tools te krijgen.",
+      "tool": "Tool",
+      "from": "Van",
+      "description": "Omschrijving",
+      "usedBy": "Gebruikt door",
+      "runtime": "De runtime"
+    },
+    "settings": {
+      "loadFailed": "De instellingen konden niet worden geladen.",
+      "on": "Aan",
+      "off": "Uit",
+      "mode": "Modus",
+      "integrated": "Verbonden met een agentservice",
+      "standalone": "Zelfstandig",
+      "authentication": "Aanmelding",
+      "database": "Database",
+      "databases": {
+        "POSTGRESQL": "PostgreSQL",
+        "FILE": "Bestand op deze runtime",
+        "MEMORY": "In het geheugen; weg na een herstart"
+      },
+      "aiProvider": "Standaard AI-provider",
+      "modelRoles": "Modelrollen",
+      "guardrails": "Ingebouwde guardrails",
+      "a2a": "A2A",
+      "a2aBaseUrl": "A2A-adres",
+      "secretStorage": "Geheimen opslaan",
+      "secretEnvNames": "Toegestane omgevingsvariabelen",
+      "secretDirectory": "Map met geheimen"
+    }
+  }
+}

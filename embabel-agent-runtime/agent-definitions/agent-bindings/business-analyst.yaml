@@ -1,0 +1,15 @@
+apiVersion: openjcockpit.io/v1alpha1
+kind: AgentBinding
+metadata:
+  name: business-analyst
+  displayName: Business Analyst
+  description: Business Analyst
+  version: 1.0.0
+  tenants:
+  - local
+  enabled: true
+spec:
+  agentRef: business-analyst
+  modelProfileRef: default
+  a2a:
+    enabled: true

@@ -74,9 +74,30 @@
                 </exclusion>
             </exclusions>
         </dependency>
+        <!-- Model only, no starter: Gemini is configured per LLM provider, never by auto-configuration -->
+        <dependency>
+            <groupId>org.springframework.ai</groupId>
+            <artifactId>spring-ai-google-genai</artifactId>
+            <exclusions>
+                <exclusion>
+                    <groupId>com.squareup.okhttp3</groupId>
+                    <artifactId>okhttp</artifactId>
+                </exclusion>
+                <!-- the -android variant; Embabel brings the -jre one -->
+                <exclusion>
+                    <groupId>com.google.guava</groupId>
+                    <artifactId>guava</artifactId>
+                </exclusion>
+            </exclusions>
+        </dependency>
         <dependency>
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>okhttp-jvm</artifactId>
+        </dependency>
+        <!-- Linear-time regular expressions for patterns entered by users -->
+        <dependency>
+            <groupId>com.google.re2j</groupId>
+            <artifactId>re2j</artifactId>
         </dependency>
         <dependency>
             <groupId>com.embabel.agent</groupId>
@@ -167,6 +188,8 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
+                    <!-- the cached Spring contexts close one by one; JaCoCo writes its data after them -->
+                    <forkedProcessExitTimeoutInSeconds>180</forkedProcessExitTimeoutInSeconds>
                     <systemPropertyVariables>
                         <DB_URL>jdbc:h2:mem:runtime-test;MODE=PostgreSQL;DB_CLOSE_DELAY=-1</DB_URL>
                         <DB_USERNAME>sa</DB_USERNAME>

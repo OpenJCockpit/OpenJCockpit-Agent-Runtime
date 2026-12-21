@@ -13,3 +13,5 @@ openjcockpit:
   agent-definitions:
     # relative to the module directory (IntelliJ $MODULE_WORKING_DIR$, mvn -pl embabel-agent-runtime spring-boot:run)
     local-root: ${AGENT_DEFINITIONS_LOCAL_ROOT:agent-definitions}
+  management-ui:
+    location: ${MANAGEMENT_UI_LOCATION:file:../frontend/dist/}

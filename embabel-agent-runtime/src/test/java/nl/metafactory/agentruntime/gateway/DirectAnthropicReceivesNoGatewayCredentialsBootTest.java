@@ -26,7 +26,9 @@ import static org.assertj.core.api.Assertions.assertThat;
         "LITELLM_LLM_KEYCLOAK_AUTH_ENABLED=true",
         "LITELLM_MCP_KEYCLOAK_AUTH_ENABLED=true",
         "LITELLM_VIRTUAL_KEY=sk-litellm-must-not-leave",
-        "AGENT_RUNTIME_CLIENT_SECRET=client-secret"
+        "AGENT_RUNTIME_CLIENT_SECRET=client-secret",
+        // no registration at the agent service, which would ask Keycloak for a token
+        "RUNTIME_BASE_URL="
 })
 @ActiveProfiles("local")
 class DirectAnthropicReceivesNoGatewayCredentialsBootTest {

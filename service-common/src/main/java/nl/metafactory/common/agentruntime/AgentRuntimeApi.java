@@ -16,6 +16,9 @@ public final class AgentRuntimeApi {
 
     public static final String TOOL_INVOCATION_DECISIONS = MANAGEMENT + "/tool-invocation-decisions";
 
+    /** Agent service: a runtime reports itself ({@link AgentRuntimeRegistration}, PUT); repeatable. */
+    public static final String RUNTIME_REGISTRATION = MANAGEMENT + "/runtimes/{runtimeId}";
+
     public static final String WORKFLOW_RUN_HEADER = "x-openjcockpit-workflow-run";
 
     private AgentRuntimeApi() {

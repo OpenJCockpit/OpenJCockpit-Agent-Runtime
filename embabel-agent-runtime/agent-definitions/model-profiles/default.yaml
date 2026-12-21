@@ -1,0 +1,18 @@
+apiVersion: openjcockpit.io/v1alpha1
+kind: ModelProfile
+metadata:
+  name: default
+  displayName: Default
+  description: Default model profile
+  version: 1.0.0
+  tenants:
+  - local
+  enabled: true
+spec:
+  role: agent-chat
+  capabilities:
+  - TOOLS
+  - STRUCTURED_OUTPUT
+  - REASONING
+  - LONG_CONTEXT
+  - VISION

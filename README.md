@@ -10,6 +10,7 @@ application and Docker image (`openjcockpit/embabel-agent-runtime`) that runs co
 |-------------------------|---------------------------------------------------------------------------------------------------|
 | `service-common`        | Shared library: agent definition format, runtime API contracts, OAuth clients, resource-server security. Kept in sync with the OpenJCockpit platform, whose `embabel-agent-service` speaks the same contracts. |
 | `embabel-agent-runtime` | The runtime application. Depends on `service-common` only.                                        |
+| `frontend`              | Management frontend: a federated remote of the OpenJCockpit dashboard, served by the runtime itself. See [Management frontend](#management-frontend). |
 
 The runtime owns:
 
@@ -18,12 +19,15 @@ The runtime owns:
   (shipped in the image at `/agent-definitions`), last-known-good cache, catalogue snapshots sent by the agent service;
 - LLM routes (`config/**`: LiteLLM gateway, direct Ollama, OpenAI, agent model aliases) and definition drafts;
 - tools (`ToolRegistry`, bind-time allowlist, agent git tools via LiteLLM) and guardrails;
-- inbound A2A (`/a2a/{agentId}`, Agent Cards) and the internal execution API (`/internal/v1/**`);
-- the in-memory execution registry (one run per execution id, status endpoint).
+- inbound A2A (`/a2a/{agentId}`, Agent Cards; `GET /a2a` lists the agents published for the caller's tenant) and the internal execution API (`/internal/v1/**`);
+- the in-memory execution registry (one run per execution id, status endpoint);
+- the control plane (`controlplane/**`): LLM providers, model profiles, MCP connections, guardrails, policies, secrets,
+  agent bindings and versions, approvals, history and audit. See [Agent platform](#agent-platform).
 
-Its only database holds the **A2A tasks** of non-blocking `message/send` calls (table `a2a_tasks`, Flyway-managed):
-Postgres database `agent_runtime` in the `local` and `prod` profiles (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`), an
-embedded H2 database in the `mock`, `standalone` and `dev` profiles. Tenant bindings, the scope of active workflow runs and tool-call policy decisions are read
+Its database (Flyway-managed) holds the A2A tasks of non-blocking `message/send` calls, the published agent versions,
+the run history, approvals, the audit log and stored secrets: Postgres database `agent_runtime` in the `local` and
+`prod` profiles (`DB_URL`, `DB_USERNAME`, `DB_PASSWORD`), an H2 file in `RUNTIME_DATA_DIR` in the `standalone` and
+`dev` profiles, and H2 in memory in the `mock` profile. Tenant bindings, the scope of active workflow runs and tool-call policy decisions are read
 from `embabel-agent-service` (`EMBABEL_AGENT_SERVICE_BASE_URL`) with the runtime's own Keycloak client
 (`openjcockpit-agent-runtime`). When the agent service is not configured, every lookup fails closed: the runtime
 starts and reports ready, but refuses agent runs, unless it runs with the `standalone` profile.
@@ -38,7 +42,7 @@ starts and reports ready, but refuses agent runs, unless it runs with the `stand
 | Model aliases    | `agent-chat`, `customer-chat` via LiteLLM       | Same aliases, mapped to the coding model (`OLLAMA_MODEL`)                       |
 | Coding LLM route | `gateway` (LiteLLM)                             | `direct` (Ollama at `OLLAMA_BASE_URL`); `LLM_CODING_ROUTE=gateway` switches back |
 | Inbound A2A      | Enabled by the profile                          | Enabled; Agent Cards advertise `A2A_PUBLIC_BASE_URL` (default `http://localhost:8082`) |
-| Tool calls       | Decided per call by the platform's policy (OPA) | Denied: without a policy decision point every tool call fails closed, and agents answer from their input |
+| Tool calls       | Decided per call by the platform's policy (OPA); for a published agent by its own policies too | Seeded agents: denied. Published agents: decided by their policies |
 
 Callers still need a JWT from the configured Keycloak realm (`KEYCLOAK_URL`, `KEYCLOAK_REALM`) with the tenant claim
 (`tenant_id`), unless `ENABLE_KEYCLOAK=false`: then no Keycloak is used and every request is permitted as the local
@@ -106,7 +110,9 @@ on the readiness endpoint.
 
 | Mount                                    | Purpose                                                                                       |
 |------------------------------------------|-----------------------------------------------------------------------------------------------|
-| `/agent-definitions` (read-only)         | Replaces the shipped agent definitions and skills.                                            |
+| `/agent-definitions`                     | Replaces the shipped agent definitions and skills. Mount it writable for UID 10001 to edit the files in the management frontend; with `:ro`, or without a mount, the frontend only shows them. |
+| `/data`                                  | Database of the `standalone` profile. Mount a volume writable for UID 10001, or published agents, secrets and history are lost with the container. |
+| `/run/secrets/openjcockpit`              | Files a secret may refer to, one value per file (`OPENJCOCKPIT_SECRETS_DIR`).                  |
 | `/etc/openjcockpit/tls/tls.crt`, `tls.key` | Serve HTTPS on the application port. Both must be present; one alone stops the container.   |
 | `/etc/openjcockpit/tls/ca.crt`           | Extra CA certificates trusted for outgoing calls (for example a private root CA).            |
 
@@ -137,7 +143,14 @@ certificates are reloaded without a restart; changes to trusted certificates app
 | `EMBABEL_AGENT_SERVICE_BASE_URL`          | _(blank: fail closed)_                    | Management plane.                                          |
 | `AGENT_RUNTIME_CLIENT_SECRET`             | _(blank)_                                 | Secret of `KEYCLOAK_CLIENT_ID`; `AGENT_RUNTIME_TOKEN_URL` overrides the derived token endpoint. |
 | `A2A_ENABLED`, `A2A_PUBLIC_BASE_URL`      | `false`, _(blank)_                        | Inbound A2A and the address advertised in Agent Cards.     |
-| `AGENT_DEFINITIONS_LOCAL_ROOT`            | `/agent-definitions`                      | Served definitions and skills.                             |
+| `AGENT_DEFINITIONS_LOCAL_ROOT`            | `/agent-definitions`                      | Served definitions and skills, and the files the management frontend edits. |
+| `OPENJCOCKPIT_SECRETS_KEY`                | _(blank)_                                 | Encrypts secrets entered in the management frontend (AES-256-GCM; `openssl rand -base64 32`). Blank: a secret can only refer to a variable or file. With another key, stored values cannot be read. |
+| `OPENJCOCKPIT_SECRETS_ENV_NAMES`          | `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `AZURE_OPENAI_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `LITELLM_VIRTUAL_KEY`, `RUNTIME_SECRET_*` | The only environment variables a secret may refer to. |
+| `EXECUTIONS_RETENTION`                    | `30d`                                     | How long the run history, with questions and answers, is kept. |
+| `RUNTIME_DATA_DIR`                        | `./data`; image: `/data`                  | Folder of the H2 database in the `standalone` and `dev` profiles. |
+| `RUNTIME_ID`, `RUNTIME_NAME`              | `main`, `Agent runtime`                   | How this runtime is listed under Runtime Management. The id (lowercase letters, digits, hyphens) must be unique: a second runtime with the same id replaces the first. |
+| `RUNTIME_BASE_URL`                        | _(blank; `local`: `http://embabel-agent-runtime:8082`)_ | Address at which the agent service reaches this runtime. Blank: it does not register. |
+| `MANAGEMENT_UI_LOCATION`                  | `file:/app/management-ui/`                | Folder with the built management frontend.                 |
 
 The full set lives in `embabel-agent-runtime/src/main/resources/application*.yml`.
 
@@ -193,6 +206,91 @@ Safe diagnostics: keep `org.springframework.web.client`, `org.springframework.ht
 `com.openai` below DEBUG in shared environments. Their DEBUG output can contain the token request (client secret),
 access tokens, the virtual key and prompts. `nl.metafactory.agentruntime` at DEBUG is safe.
 
+## Agent platform
+
+The runtime creates, publishes and runs agents on its own. The agent service, LiteLLM, OPA and an A2A registry stay
+optional. Everything below can be done in the management frontend.
+
+1. **Secret**: an API key, stored encrypted or referred to.
+2. **LLM provider**: OpenAI, Anthropic, Azure OpenAI, Gemini, Ollama, or anything OpenAI-compatible (LiteLLM, OpenRouter,
+   Bifrost, Portkey, vLLM, LM Studio). Any number of them work side by side; agents pick one through their profile.
+3. **Model profile**: a model with its settings and fallbacks, or a model role of the runtime (`agent-chat`, through
+   `AI_PROVIDER`).
+4. **MCP servers, guardrails, policies**: a tool is offered only when a binding selects it, and called only when a policy
+   allows it. A policy can also ask for approval; the run then waits under Approvals.
+5. **Agent binding**: the agent file together with all of the above. Its name is the id the agent is called by.
+
+**Versions.** Publishing takes a snapshot of the binding and all it refers to, checks it, and activates it without a
+restart: `DRAFT → VALIDATED → PUBLISHED → ACTIVE → DEPRECATED → ARCHIVED`. When a step fails, the active version stays. A
+run keeps the version it started with. Secrets are never part of a snapshot. Disabling a provider or MCP server stops new
+runs at once, and a *mandatory* policy applies to every published agent at once.
+
+**Files.** Resources are files under `AGENT_DEFINITIONS_LOCAL_ROOT`, so they can be kept in git. Agents and skills stay the
+Markdown they were. MCP servers, guardrails and policies are Markdown with their settings in the frontmatter; the rest is
+YAML:
+
+```yaml
+apiVersion: openjcockpit.io/v1alpha1
+kind: AgentBinding
+metadata:
+  name: customer-support
+  tenants: [local]
+spec:
+  agentRef: customer-support
+  modelProfileRef: fast
+  skills: [customer-lookup]
+  mcpServers:
+    - serverRef: crm
+      allowedTools: [find_customer]
+  policies: [read-only]
+  a2a:
+    enabled: true
+```
+
+| Folder | Resource |
+|---|---|
+| `agents/<id>.md`, `skills/<id>/SKILL.md` | Instructions |
+| `agent-bindings`, `a2a-agents`, `llm-providers`, `model-profiles`, `secrets` (`<id>.yaml`) | Configuration; a secret file never holds the value |
+| `mcp-servers`, `guardrails`, `policies` (`<id>.md`) | Configuration with notes |
+
+**Not supported.** MCP over stdio (it would let a dashboard administrator run programs in the runtime), streaming over
+A2A, TLS settings per provider (`TLS_CA_FILE` applies to all), and a proxy for Gemini and Ollama. Anthropic does not
+accept `temperature` and `topP`; they are ignored, with a warning.
+
+## Management frontend
+
+`frontend/` is the interface to the agent platform. A save writes the file on disk at once. It only goes live for a
+published agent when that agent is published again, except where stated above.
+
+| Endpoint                          | Access                                  | What it serves                                  |
+|-----------------------------------|-----------------------------------------|-------------------------------------------------|
+| `/management-ui/`                 | public                                  | The frontend on its own page.                   |
+| `/management-ui/mf-manifest.json` | public                                  | The federation manifest the dashboard loads.    |
+| `/api/management/**`              | `openjcockpit-viewer` reads, `openjcockpit-admin` changes. Runs in detail, approvals and the audit log are for admins only. | Everything above. Never the value of a secret. |
+
+The page on `/management-ui/` has no login: its API calls only succeed with `ENABLE_KEYCLOAK=false` (profile `dev`).
+Everywhere else, open the runtime from the dashboard.
+
+**Registration.** With `RUNTIME_BASE_URL` and `EMBABEL_AGENT_SERVICE_BASE_URL` set, the runtime registers itself with
+the agent service at startup and retries until that is acknowledged. The agent service then checks its readiness
+endpoint every few seconds and reports it as down when that fails. The dashboard lists it under Runtime Management and
+loads this frontend through the platform, so the browser never needs to reach the runtime.
+
+**Develop.** The frontend uses the dashboard's shared libraries from a checkout of
+[OpenJCockpit-frontend](https://github.com/OpenJCockpit/OpenJCockpit-frontend) next to this repository
+(`OPENJCOCKPIT_FRONTEND_DIR` overrides the location), and follows the guidelines in its `docs/`.
+
+```bash
+cd frontend
+npm install      # after npm install in the OpenJCockpit-frontend checkout
+npm run dev      # http://localhost:4420, API of the runtime at localhost:8082 (RUNTIME_URL)
+npm run check    # types, lint, tests with 100 % coverage, format, translations
+npm run build    # dist/, served by the runtime in profile dev
+```
+
+The image build fetches those libraries from GitHub (`OPENJCOCKPIT_FRONTEND_REF`, default `main`). Build against the
+local checkout with `docker build --build-context openjcockpit-frontend=../OpenJCockpit-frontend .`
+
 ## Quality
 
 - **ISO 25010:** security (deny-by-default, fail-closed lookups, non-root image, no secrets in logs),
@@ -211,7 +309,7 @@ protocol version, so changes to those must be matched by a change in the platfor
 
 | Workflow            | Trigger                    | What it does                                                                  |
 |---------------------|----------------------------|-------------------------------------------------------------------------------|
-| `ci.yml`            | pull request, push to main | `mvn clean verify`, shellcheck, image build and non-root check; `ci-summary` gate. |
+| `ci.yml`            | pull request, push to main | `mvn clean verify`, frontend checks and build, shellcheck, image build and non-root check; `ci-summary` gate. |
 | `release-image.yml` | tag `vX.Y.Z`               | Builds, scans (Trivy, fixable CRITICAL blocks) and pushes `ghcr.io/openjcockpit/embabel-agent-runtime:vX.Y.Z`. |
 | `renovate.yml`      | hourly                     | Dependency updates (`RENOVATE_TOKEN` secret).                                 |
 

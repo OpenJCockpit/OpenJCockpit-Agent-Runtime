@@ -1,11 +1,13 @@
 package nl.metafactory.agentruntime.definition.config;
 
 import com.embabel.agent.spi.support.springai.SpringAiLlmService;
+import nl.metafactory.agentruntime.controlplane.history.RunRecorder;
 import nl.metafactory.agentruntime.definition.guardrail.GuardrailPolicyEnforcer;
 import nl.metafactory.agentruntime.definition.guardrail.PiiProtectionGuardrail;
 import nl.metafactory.common.agentdefinition.AgentMarkdownParser;
 import nl.metafactory.agentruntime.definition.resolver.AgentDefinitionResolver;
 import nl.metafactory.agentruntime.definition.resolver.ModelAliasCatalog;
+import nl.metafactory.agentruntime.definition.resolver.PublishedAgentLookup;
 import nl.metafactory.agentruntime.definition.runtime.AgentRunService;
 import nl.metafactory.agentruntime.definition.runtime.ConfiguredDefinitionAgent;
 import nl.metafactory.agentruntime.definition.skill.SkillMarkdownParser;
@@ -37,6 +39,15 @@ class AgentDefinitionConfigurationTest {
             return mock(ConfiguredDefinitionAgent.class);
         }
 
+        @Bean
+        PublishedAgentLookup publishedAgentLookup() {
+            return PublishedAgentLookup.NONE;
+        }
+
+        @Bean
+        RunRecorder runRecorder() {
+            return RunRecorder.NONE;
+        }
     }
 
     @Configuration

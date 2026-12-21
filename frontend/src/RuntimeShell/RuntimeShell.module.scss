@@ -1,0 +1,46 @@
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+
+  & a:not([class]) {
+    color: var(--cyan);
+    text-decoration: none;
+
+    &:hover {
+      text-decoration: underline;
+    }
+  }
+
+  & button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+.back {
+  color: var(--cyan);
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+.tabs {
+  flex-wrap: wrap;
+
+  & a {
+    text-decoration: none;
+  }
+}
+.skeleton {
+  display: grid;
+  gap: 12px;
+}
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

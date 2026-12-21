@@ -15,11 +15,12 @@ import java.util.concurrent.ExecutorService;
  * a fresh schema in a real Postgres when {@code A2A_TASK_STORE_TEST_PG_URL} (plus {@code _USER}/{@code _PASSWORD}) is
  * set, e.g. against a throwaway {@code postgres} container.
  */
-final class TaskStoreDatabase {
+public final class TaskStoreDatabase {
 
-    final JdbcClient jdbc;
+    public final JdbcClient jdbc;
+    public final javax.sql.DataSource dataSource;
 
-    TaskStoreDatabase() {
+    public TaskStoreDatabase() {
         String pg = System.getenv("A2A_TASK_STORE_TEST_PG_URL");
         javax.sql.DataSource ds;
         if (pg == null || pg.isBlank()) {
@@ -33,6 +34,7 @@ final class TaskStoreDatabase {
                     System.getenv("A2A_TASK_STORE_TEST_PG_USER"), System.getenv("A2A_TASK_STORE_TEST_PG_PASSWORD"));
             Flyway.configure().dataSource(ds).schemas(schema).createSchemas(true).load().migrate();
         }
+        dataSource = ds;
         jdbc = JdbcClient.create(ds);
     }
 
