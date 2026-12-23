@@ -4,7 +4,7 @@ FROM --platform=$BUILDPLATFORM scratch AS openjcockpit-frontend
 ARG OPENJCOCKPIT_FRONTEND_REF=main
 ADD https://github.com/OpenJCockpit/OpenJCockpit-frontend.git#${OPENJCOCKPIT_FRONTEND_REF} /
 
-FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8 AS frontend
+FROM --platform=$BUILDPLATFORM node:24-alpine@sha256:deb5d6677935319519001805859a80efb24b45a7e9e291f574809f3b938eba6f AS frontend
 WORKDIR /hub
 COPY --from=openjcockpit-frontend module-federation.shared.ts tsconfig.base.json ./
 COPY --from=openjcockpit-frontend scripts scripts
@@ -19,7 +19,7 @@ RUN ln -s /workspace/frontend/node_modules /hub/node_modules
 COPY frontend .
 RUN npm run build
 
-FROM --platform=$BUILDPLATFORM maven:3.10-eclipse-temurin-25@sha256:6b176d4039894e4b53cad8b0c5db1bdcfd542dd3dfbc240670f24352f1878fb6 AS build
+FROM --platform=$BUILDPLATFORM maven:3.10-eclipse-temurin-25@sha256:76d19431f9ac48f100fc7b0ba10590c643816dfbe302edc8edeca954c4772cbd AS build
 WORKDIR /workspace
 COPY pom.xml .
 COPY service-common service-common
