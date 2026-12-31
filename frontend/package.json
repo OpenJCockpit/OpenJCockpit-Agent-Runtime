@@ -54,7 +54,7 @@
   "overrides": {
     "@module-federation/dts-plugin": {
       "undici": "7.30.1",
-      "ws": "8.23.1"
+      "ws": "8.23.4"
     }
   }
 }
